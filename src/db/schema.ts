@@ -119,6 +119,7 @@ export const frames = pgTable("frames", {
   status: frameStatus("status").notNull().default("draft"),
   reviewNote: text("review_note"), // the admin's note when sent back
   isActive: boolean("is_active").notNull().default(true),
+  isFeatured: boolean("is_featured").notNull().default(false), // the admin's pick for the home page's Featured frames
   approvedBy: text("approved_by"),
   approvedAt: timestamp("approved_at", { withTimezone: true }),
   ...audit,

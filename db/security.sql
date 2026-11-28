@@ -142,6 +142,11 @@ begin
        or tg_op = 'UPDATE' and new.approved_by is distinct from old.approved_by then
       raise exception 'Only an admin can set the approver' using errcode = '42501';
     end if;
+    -- The home page's Featured frames are the admin's choice (2026-11-29)
+    if tg_op = 'INSERT' and new.is_featured
+       or tg_op = 'UPDATE' and new.is_featured is distinct from old.is_featured then
+      raise exception 'Only an admin can choose the featured frames' using errcode = '42501';
+    end if;
   end if;
   return new;
 end $$;

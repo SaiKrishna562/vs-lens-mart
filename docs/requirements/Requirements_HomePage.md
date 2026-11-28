@@ -112,7 +112,7 @@ Four photo tiles: **Men · Women · Kids · Sunglasses**.
 
 ### 3.6 Featured frames (DB)
 
-- Shows the **8 most recently approved** frames (`status = 'approved'`, `is_active = true`). Draft frames never appear.
+- Shows the frames the **admin picks** (the "On home page" checkbox on `/admin/frames`, column `frames.is_featured`; developer request 2026-11-29), newest first, up to 12. While none are picked, it shows the **8 most recently approved** frames instead. Only live frames (`status = 'approved'`, `is_active = true`) ever appear; draft frames never do.
 - **Each card shows:**
   - the first photo
   - brand and model
@@ -258,7 +258,7 @@ Done when:
   - **With the client's real photos:** move them to a real folder, list them in the page instead of `dummyHeroPhotos()`, and give each one alt text describing it (the dummy ones are decorative, `alt=""`).
 - **Nav on Home** (developer decision 2026-10-25): see-through navy with white text over the hero, more navy past it, as in the signed-off mockup. Other pages keep the white light-mode bar. Done in CSS with `body:has(.hero--home)`, so nothing flashes while loading.
 - **Database sections:**
-  - Featured frames: the 8 newest live eyeglasses and computer glasses (`/sunglasses` has its own tile).
+  - Featured frames: the admin's picks among live eyeglasses and computer glasses, up to 12, or the 8 newest when none are picked (`/sunglasses` has its own tile).
   - Lens brands: up to 5, from the lenses staff add.
   - Eye camps: the next camp and up to 4 past ones, with their cover photo when one is uploaded.
   - Reviews: the first 3 testimonials, shown **without stars**, because the table has no rating and none is invented.

@@ -29,6 +29,21 @@ export async function toggleSoldOut(frameId: string) {
   revalidatePath("/admin", "layout");
 }
 
+/** Admin only: show a frame in the home page's Featured frames, or take it off (the database refuses staff too). */
+export async function toggleFeatured(frameId: string) {
+  const staff = await requireStaff();
+  if (staff.role !== "admin") return { ok: false as const };
+  const fid = id.parse(frameId);
+  await withRole(staff.role, async (tx) => {
+    const [f] = await tx.select({ isFeatured: frames.isFeatured }).from(frames).where(eq(frames.id, fid));
+    if (!f) return;
+    await tx.update(frames).set({ isFeatured: !f.isFeatured, updatedBy: staff.id, updatedAt: new Date() }).where(eq(frames.id, fid));
+  }, staff.id);
+  updateTag("catalogue");
+  revalidatePath("/admin", "layout");
+  return { ok: true as const };
+}
+
 const bookingStatus = z.enum(["booked", "attended", "no_show", "cancelled"]);
 
 /** Today's bookings: Attended / No-show / Cancelled. */

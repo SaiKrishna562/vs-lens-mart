@@ -42,11 +42,16 @@ const categories = (): [string, string, IconName, string | null][] => [
    story is DUMMY (C1, C3), as on About. Category tiles use public/photos/naiv. Hours, branch names and numbers come from the database, and
    so do featured frames, lens brands, camps, reviews and branches: each of those
    sections is left out when it has nothing to show. */
+/** The most frames the Featured row shows (it scrolls inside itself). */
+const FEATURED_MAX = 12;
+
 export default async function HomePage() {
   const [branches, closures, frames, lenses, camps, reviews] = await Promise.all([
     getBranches(), getClosures(), getCatalogue("frames"), getLenses(), getCamps(), getTestimonials(),
   ]);
-  const featured = frames.slice(0, 8);
+  // The admin's picks (/admin/frames, "On home page"), newest first; none picked yet: the 8 newest
+  const picked = frames.filter((f) => f.featured);
+  const featured = picked.length ? picked.slice(0, FEATURED_MAX) : frames.slice(0, 8);
   const lensBrands = [...new Set(lenses.map((l) => l.brand))].slice(0, 5);
   const next = camps.upcoming[0];
   const past = camps.past.slice(0, 4);

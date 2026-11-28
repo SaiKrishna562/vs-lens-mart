@@ -28,6 +28,7 @@ export type CatalogueItem = {
   lens: string[]; // sunglasses only
   lensColour: string | null;
   photo: string | null; // the cover's stored path
+  featured: boolean; // the admin's pick for the home page's Featured frames
 };
 
 export type FrameDetail = CatalogueItem & { photos: { path: string; kind: string }[] };
@@ -45,7 +46,7 @@ const columns = {
   gender: frames.gender, colour: colours.name, shape: frames.shape, material: frames.material,
   sizeLens: frames.sizeLens, sizeBridge: frames.sizeBridge, sizeTemple: frames.sizeTemple, price: frames.price,
   availability: frames.availability, availableAt: frames.availableAt, lensTypes: frames.lensTypes, lensColour: frames.lensColour,
-  photo: cover,
+  photo: cover, isFeatured: frames.isFeatured,
 };
 
 const base = (tx: Tx) =>
@@ -63,7 +64,7 @@ function toItem(r: Row): CatalogueItem {
     colour: r.colour, shape: r.shape, material: r.material,
     size: sizes.every((s) => s != null) ? sizes.join("-") : null,
     price: r.price, sold: r.availability === "sold_out", where: WHERE[r.availableAt] ?? r.availableAt,
-    lens: r.lensTypes ?? [], lensColour: r.lensColour, photo: r.photo,
+    lens: r.lensTypes ?? [], lensColour: r.lensColour, photo: r.photo, featured: r.isFeatured,
   };
 }
 

@@ -8,6 +8,7 @@ import { framesList, type Kind, type ListFilters } from "@/lib/queries/admin";
 import { requireStaff } from "@/lib/session";
 import { staffNames } from "@/lib/staff-directory";
 import { AdminIcon } from "./admin-icons";
+import { FeaturedToggle } from "./featured-toggle";
 import { ClearFilters, FilterForm } from "./filter-form";
 import { SoldOutToggle } from "./sold-out-toggle";
 
@@ -47,6 +48,7 @@ export async function FramesList({ kind, searchParams }: { kind: Kind; searchPar
           <select id="status" name="status" defaultValue={f.status ?? ""}>
             <option value="">All</option><option value="waiting">Waiting for approval</option><option value="sent_back">Sent back</option>
             <option value="draft">Draft</option><option value="approved">Approved</option><option value="hidden">Hidden from site</option>
+            {kind === "frames" && <option value="featured">On the home page</option>}
           </select>
         </div>
         <div className="ffield" style={{ marginBottom: 0 }}>
@@ -80,9 +82,14 @@ export async function FramesList({ kind, searchParams }: { kind: Kind; searchPar
                     <span>
                       <span className={`adm-badge ${cls}`}>{label}</span>{" "}
                       {!r.isActive && <span className="adm-badge adm-badge--muted">Hidden from site</span>}
+                      {/* Staff see the admin's home-page picks; only the admin changes them */}
+                      {r.isFeatured && staff.role !== "admin" && <> <span className="adm-badge adm-badge--ok">On home page</span></>}
                     </span>
                     {r.status === "sent_back" && r.reviewNote && <span className="dq-note"><b>Admin&apos;s note:</b> {r.reviewNote}</span>}
                   </span>
+                  {staff.role === "admin" && kind === "frames" && (r.status === "approved" && r.isActive
+                    ? <FeaturedToggle frameId={r.id} featured={r.isFeatured} label={`${r.brand} ${r.model}`} />
+                    : <span className="feat-toggle" aria-hidden="true" />)}
                   <SoldOutToggle frameId={r.id} soldOut={r.availability === "sold_out"} label={`${r.brand} ${r.model}`} />
                 </div>
               );

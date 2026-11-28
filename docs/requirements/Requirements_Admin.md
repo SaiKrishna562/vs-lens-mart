@@ -147,7 +147,7 @@ Sunglasses use the same form with `category = sunglasses` (and the lens type and
 
 | Page | What staff do | Notes |
 |---|---|---|
-| Frames / Sunglasses list | Search by code, brand or model; filter by status, availability, branch (filters apply as soon as they change, the search a moment after typing; "Clear filters" resets them, no Show button, 2026-11-28); one-tap Sold out / In stock; open to edit | Drafts and "Sent back" at the top for their owner |
+| Frames / Sunglasses list | Admin only, Frames list: an **On home page** checkbox on each approved, visible frame picks it for the home page's Featured frames (the database refuses staff; staff see an "On home page" badge), and a status filter "On the home page" (2026-11-29). Search by code, brand or model; filter by status, availability, branch (filters apply as soon as they change, the search a moment after typing; "Clear filters" resets them, no Show button, 2026-11-28); one-tap Sold out / In stock; open to edit | Drafts and "Sent back" at the top for their owner |
 | Lenses | Add / edit / hide lenses (`Requirements_Lenses.md` section 2) | No approval step |
 | Eye camps | See 7.2 | Mocked up (`admin-camps.html`) |
 | Gallery | Upload photos with tag, caption, branch, month (`Requirements_Gallery.md` section 2) | "Shows people" requires the consent tick; Customers tag blocked until Q146 is confirmed |

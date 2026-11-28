@@ -75,6 +75,44 @@ test("an admin works on both branches: no branch switcher or Add frame in the si
   await expect(page.locator("#branch")).toHaveValue("both");
 });
 
+test("featured frames: the admin ticks a frame for the home page; staff can't", async ({ page, browser }) => {
+  // Staff: no checkbox, and the database refuses the change
+  const staffPage = await (await browser.newContext()).newPage();
+  await signInUI(staffPage, "staff");
+  await staffPage.goto(`/admin/frames?q=${fixture.code}`);
+  await expect(staffPage.locator(".dq-row", { hasText: fixture.code })).toHaveCount(1);
+  await expect(staffPage.getByRole("checkbox", { name: /^On the home page/ })).toHaveCount(0);
+  const app = await connect("app");
+  await app.query("select set_config('app.role', 'staff', false)");
+  await expect(app.query("update frames set is_featured = true where id = $1", [fixture.id])).rejects.toThrow(/Only an admin can choose the featured frames/);
+  await app.end();
+
+  await signInUI(page, "admin");
+  await page.goto(`/admin/frames?q=${fixture.code}`);
+  await page.waitForFunction(() => { const el = document.querySelector(".feat-toggle input"); return !!el && Object.keys(el).some((k) => k.startsWith("__react")); });
+  const box = page.getByRole("checkbox", { name: /^On the home page: E2E Shell Brand .+ Shell Test Model$/ });
+  await expect(box).not.toBeChecked();
+  await box.check();
+  const c = await connect("owner");
+  await c.query("select set_config('app.role', 'admin', false)");
+  try {
+    await expect.poll(async () => (await c.query("select is_featured from frames where id = $1", [fixture.id])).rows[0].is_featured).toBe(true);
+    // The home page now shows only the picked frames, this one among them
+    const picked = Number((await c.query(`select count(*) n from frames where is_featured and status = 'approved' and is_active
+      and category in ('eyeglasses', 'computer_glasses')`)).rows[0].n);
+    await page.goto("/");
+    const names = page.locator("#frames-row .fcard__name");
+    await expect(names.filter({ hasText: "Shell Test Model" })).toHaveCount(1);
+    await expect(names).toHaveCount(Math.min(picked, 12));
+    // The list's "On the home page" filter finds it
+    await page.goto("/admin/frames?status=featured");
+    await expect(page.locator(".dq-row", { hasText: fixture.code })).toHaveCount(1);
+  } finally {
+    await c.query("update frames set is_featured = false where id = $1", [fixture.id]);
+    await c.end();
+  }
+});
+
 test("frames list: search finds a frame, and Sold out saves to the database", async ({ page }) => {
   await signInUI(page, "staff");
   await page.goto(`/admin/frames?q=${fixture.code}`);

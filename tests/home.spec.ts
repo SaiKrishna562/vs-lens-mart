@@ -84,10 +84,11 @@ test("quick cards: WhatsApp asks which branch; Visit a store goes to the branche
   await expect(page.locator(".trust__list")).toContainText(`${branches.length} branches: ${branches.map((b) => b.name).join(" & ")}`);
 });
 
-test("featured frames: the 8 newest live frames, linked; Enquire names the frame; the heart survives a reload", async ({ page }) => {
+test("featured frames: the admin's picks (or the 8 newest when none are picked), linked; Enquire names the frame; the heart survives a reload", async ({ page }) => {
   const { frames } = await db();
   test.skip(!frames.length, "needs live frames (npm run db:seed)");
-  const expected = frames.slice(0, 8);
+  const picked = frames.filter((f) => f.featured);
+  const expected = picked.length ? picked.slice(0, 12) : frames.slice(0, 8);
   await open(page);
   const row = page.locator("#frames-row");
   await expect(row.locator(".fcard__name")).toHaveText(expected.map((f) => f.model));

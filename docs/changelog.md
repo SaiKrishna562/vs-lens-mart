@@ -4,6 +4,11 @@ All notable changes to the VS Lens Mart website project documentation and plan a
 
 New entries go at the top, newest first. Each entry starts with a heading `## YYYY-MM-DD · Phase/Sprint · Area`, followed by **Changed**, **Why** and **Files** lines (see `CLAUDE.md`). The v1.0 and v1.1 entries further down are older, plan-version entries.
 
+## 2026-11-29 · Phase 5 · Home: the admin picks the featured frames
+- **Changed:** the admin Frames list has an **On home page** checkbox on each approved, visible frame, and a status filter "On the home page". The home page's Featured frames shows the picked frames, newest first, up to 12; while none are picked it shows the 8 newest, as before, so the section never goes empty. Only the admin can pick: the server action checks the role, and the database's `frames_guard_approval` trigger refuses a staff change to `is_featured`. Staff see an "On home page" badge instead. New column `frames.is_featured` (migration `0002_massive_nomad.sql`); `CatalogueItem` gains `featured`. Tests: the admin ticks a frame and the home page shows it; staff get no checkbox and the database refuses them; the home test expects the same rule.
+- **Why:** developer request: the admin should decide which frames appear on the home page, with a simple checkbox.
+- **Files:** `src/db/schema.ts`, `db/migrations/0002_massive_nomad.sql` and `db/migrations/meta/`, `db/security.sql`, `src/app/admin/(staff)/actions.ts`, `src/components/admin/featured-toggle.tsx` (new), `src/components/admin/frames-list.tsx`, `src/lib/queries/admin.ts`, `src/lib/queries/catalogue.ts`, `src/app/(site)/page.tsx`, `src/styles/admin.css`, `tests/admin-shell.spec.ts`, `tests/home.spec.ts`, `docs/requirements/Requirements_{HomePage,Admin}.md`, `docs/changelog.md`
+
 ## 2026-11-29 · Phase 5 · Branch holidays: pick any month and year
 - **Changed:** the holidays calendar has Month and Year dropdowns beside the arrows, so any month can be reached straight away (years from 2 back to 10 ahead; the arrows go further). On phones the dropdowns sit on their own row, with the arrows and Today below. The staff holidays test now picks a year and month and checks the calendar follows.
 - **Why:** developer request: the year couldn't be changed except by stepping month by month.

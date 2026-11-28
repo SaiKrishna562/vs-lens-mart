@@ -15,7 +15,7 @@ const photoCount = sql<number>`(select count(*)::int from ${frameImages} where $
 const frameRow = {
   id: frames.id, code: frames.code, slug: frames.slug, brand: brands.name, model: frames.model, category: frames.category,
   price: frames.price, status: frames.status, availability: frames.availability, availableAt: frames.availableAt,
-  isActive: frames.isActive, reviewNote: frames.reviewNote, createdBy: frames.createdBy, createdAt: frames.createdAt,
+  isActive: frames.isActive, isFeatured: frames.isFeatured, reviewNote: frames.reviewNote, createdBy: frames.createdBy, createdAt: frames.createdAt,
   updatedAt: frames.updatedAt, photos: photoCount,
 };
 export type FrameRow = Awaited<ReturnType<typeof framesList>>[number];
@@ -80,6 +80,7 @@ export function framesList(tx: Tx, kind: Kind, f: ListFilters, userId: string) {
   if (q) where.push(or(ilike(frames.code, `%${q}%`), ilike(frames.model, `%${q}%`), ilike(brands.name, `%${q}%`))!);
   if (f.status && ["draft", "waiting", "sent_back", "approved"].includes(f.status)) where.push(eq(frames.status, f.status as "draft"));
   if (f.status === "hidden") where.push(eq(frames.isActive, false));
+  if (f.status === "featured") where.push(eq(frames.isFeatured, true));
   if (f.avail === "in_stock" || f.avail === "sold_out") where.push(eq(frames.availability, f.avail));
   if (f.branch === "indresham" || f.branch === "patelguda") where.push(inArray(frames.availableAt, [f.branch, "both"]));
   return tx.select(frameRow).from(frames).innerJoin(brands, eq(brands.id, frames.brandId))

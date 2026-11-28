@@ -338,3 +338,14 @@
   .hol-row { grid-template-columns: minmax(0, 1fr); }
   .hol-row .bk-row__time { display: none; }
 }
+
+/* Live additions: the admin's "On home page" checkbox on the Frames list
+   (2026-11-29). It takes a fourth column beside Sold out; on phones it moves
+   under the frame's details so the row doesn't get squeezed. */
+.dq-row:has(.feat-toggle) { grid-template-columns: 64px minmax(0, 1fr) auto auto; }
+.feat-toggle { min-width: 8.5rem; align-items: center; font-weight: 600; color: var(--heading); }
+@media (max-width: 599px) {
+  .dq-row:has(.feat-toggle) { grid-template-columns: 64px minmax(0, 1fr); }
+  .dq-row .feat-toggle, .dq-row:has(.feat-toggle) .switch { grid-column: 2; }
+  .dq-row span.feat-toggle:empty { display: none; }
+}

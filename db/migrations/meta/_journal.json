@@ -15,6 +15,13 @@
       "when": 1795890979750,
       "tag": "0001_gorgeous_phalanx",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795894777971,
+      "tag": "0002_massive_nomad",
+      "breakpoints": true
     }
   ]
 }
