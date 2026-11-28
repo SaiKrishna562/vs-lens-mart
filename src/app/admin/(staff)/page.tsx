@@ -54,6 +54,8 @@ async function DashboardContent() {
   const now = new Date();
   const hour = Number(now.toLocaleString("en-IN", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }));
   const branch = branches.find((b) => b.slug === slug) ?? branches[0];
+  // An admin works on both branches; staff on their own
+  const shown = admin ? branches : [branch];
   const { n } = data;
   const perBranch = (s: string) => data.bookings.filter((b) => b.branchSlug === s && b.status !== "cancelled").length;
   const toCome = data.bookings.filter((b) => b.status === "booked").length;
@@ -71,7 +73,7 @@ async function DashboardContent() {
       <header className="adm-head">
         <p className="caps section__eyebrow">{now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}</p>
         <h1>Good {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}, {staff.name}.</h1>
-        <p>{admin ? "Admin" : "Staff"} · {branch.name} branch · {branch.address}</p>
+        <p>{admin ? "Admin · Both branches" : `Staff · ${branch.name} branch · ${branch.address}`}</p>
       </header>
 
       <div className="adm-todo">
@@ -101,7 +103,7 @@ async function DashboardContent() {
             <BookingsPanel
               bookings={data.bookings.map((b) => ({ ...b, time: b.time.slice(0, 5) }))}
               branches={branches.map((b) => ({ slug: b.slug, name: b.name }))}
-              defaultBranch={slug}
+              defaultBranch={admin ? "" : slug}
             />
           </section>
 
@@ -138,19 +140,21 @@ async function DashboardContent() {
         </div>
 
         <div className="adm-col">
-          <section className="apanel" aria-labelledby="br-title">
+          {shown.map((b, i) => (
+          <section className="apanel" aria-labelledby={`br-title-${b.slug}`} key={b.slug}>
             <div className="apanel__head">
-              <h2 id="br-title"><AdminIcon name="pin" />{branch.name} branch</h2>
-              {admin && <Link href="/admin/branches">Edit branches</Link>}
+              <h2 id={`br-title-${b.slug}`}><AdminIcon name="pin" />{b.name} branch</h2>
+              {admin && i === 0 && <Link href="/admin/branches">Edit branches</Link>}
             </div>
             <div className="apanel__body">
               <div className="br-info">
-                <div><AdminIcon name="pin" className="icon icon--sm" /><address>{branch.address}</address></div>
-                <div><AdminIcon name="phone" className="icon icon--sm" /><span>{branch.dummy ? "+91 00000 00000 (placeholder, DUMMY D2)" : branch.phone}</span></div>
-                <div><AdminIcon name="clock" className="icon icon--sm" /><span>{branch.openDays.length === 7 ? "Monday–Sunday" : branch.openDays.join(", ")}, {time12(branch.opens)}–{time12(branch.closes)}</span></div>
+                <div><AdminIcon name="pin" className="icon icon--sm" /><address>{b.address}</address></div>
+                <div><AdminIcon name="phone" className="icon icon--sm" /><span>{b.dummy ? "+91 00000 00000 (placeholder, DUMMY D2)" : b.phone}</span></div>
+                <div><AdminIcon name="clock" className="icon icon--sm" /><span>{b.openDays.length === 7 ? "Monday–Sunday" : b.openDays.join(", ")}, {time12(b.opens)}–{time12(b.closes)}</span></div>
               </div>
             </div>
           </section>
+          ))}
 
           <section className="apanel" aria-labelledby="rc-title">
             <div className="apanel__head"><h2 id="rc-title"><AdminIcon name="clock" />Recent changes</h2></div>

@@ -35,7 +35,9 @@ export async function BookingsList({ searchParams }: { searchParams: SP }) {
   const today = nowInIndia().day;
   const day = isDay(one(sp, "day") ?? "") ? one(sp, "day")! : today;
   const branchParam = one(sp, "branch");
-  const branch = branchParam === "both" ? "" : branchParam && BRANCH_NAME[branchParam] ? branchParam : await workingBranch(staff);
+  // No choice yet: an admin sees both branches, staff their own
+  const branch = branchParam === "both" ? "" : branchParam && BRANCH_NAME[branchParam] ? branchParam
+    : staff.role === "admin" ? "" : await workingBranch(staff);
   const status = one(sp, "status") ?? "";
   const rows = await withRole(staff.role, async (tx) => {
     await purgeExpired(tx);

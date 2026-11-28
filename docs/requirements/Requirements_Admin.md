@@ -63,7 +63,7 @@ Two roles from the start (`CLAUDE.md`). Approval needs one person to upload and 
 
 - **Separate shell:** the admin has its own simple layout, not the public header, footer or sticky bar. It uses the same design tokens and supports light and dark mode.
 - **Desktop:** a left sidebar with Dashboard · Frames · Sunglasses · Lenses · Eye camps · Gallery · Testimonials · Bookings · Enquiries · Settings (admin only: Branches, Staff, Branch holidays). The top bar shows the signed-in name, role and branch, the theme toggle, "View site" and "Sign out".
-- **Branch switcher (client change 2026-10-21):** at the top of the sidebar. An admin picks "Working on branch" (Indresham / Patelguda); the choice is remembered on the device and sets the dashboard's branch card and the default booking filter. Staff see their home branch instead. Both show the branch address underneath.
+- **No branch switcher (removed 2026-11-28, developer decision; was a client change of 2026-10-21):** an admin manages both branches without choosing one. The admin's dashboard shows both branch cards, and today's bookings and the bookings list start on "Both branches" (each still has its own branch filter). Staff work on their home branch, shown in the top bar. The sidebar has no "Add frame" button either (same date): on a computer it's in the dashboard's quick actions, on phones and tablets it floats on every list page.
 - **Phone** (staff upload from a phone, Q36): the sidebar becomes a "Menu" drawer. The **Add frame** button stays reachable from every page.
 - **Counts on menu items:** frames waiting for approval (admin), new bookings today, new enquiries.
 

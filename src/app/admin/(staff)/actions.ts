@@ -2,10 +2,8 @@
 
 import { and, eq } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
-import { cookies } from "next/headers";
 import { z } from "zod";
 import { appointments, enquiries, frames } from "@/db/schema";
-import { BRANCH_COOKIE, branchSlugs } from "@/lib/admin-branch";
 import { withRole } from "@/lib/db";
 import { requireStaff } from "@/lib/session";
 
@@ -13,14 +11,6 @@ import { requireStaff } from "@/lib/session";
    the signed-in staff member first and runs with their role, so row-level
    security has the last word (a staff request to delete or approve is refused
    by the database even if the UI were bypassed). */
-
-/** Admin only: which branch the sidebar and dashboard show. */
-export async function setWorkingBranch(slug: string) {
-  const staff = await requireStaff();
-  if (staff.role !== "admin" || !branchSlugs.includes(slug)) return;
-  (await cookies()).set(BRANCH_COOKIE, slug, { httpOnly: true, sameSite: "lax", path: "/admin", maxAge: 60 * 60 * 24 * 365 });
-  revalidatePath("/admin", "layout");
-}
 
 const id = z.uuid();
 

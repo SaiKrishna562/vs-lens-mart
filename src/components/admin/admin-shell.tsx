@@ -1,15 +1,16 @@
 "use client";
 
 /* Staff area shell (Requirements_Admin.md section 4), ported from the signed-off
-   mockup (mockups/admin.js): top bar, sidebar (a drawer below 1024 px) with the
-   branch switcher, menu counts, and the phone "Add frame" button.
+   mockup (mockups/admin.js): top bar, sidebar (a drawer below 1024 px) with
+   menu counts, and the phone "Add frame" button. The sidebar has no branch
+   switcher or Add frame button (removed 2026-11-28): an admin works on both
+   branches at once, and staff see their branch in the top bar.
    Data comes from the server layout; the role decides what's shown, and the
    server and database check it again on every action. */
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { setWorkingBranch } from "@/app/admin/(staff)/actions";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SignOutButton } from "@/app/admin/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { logo } from "@/lib/site-config";
@@ -17,20 +18,18 @@ import { AdminIcon, type AdminIconName } from "./admin-icons";
 
 export type ShellProps = {
   user: { name: string; role: "admin" | "staff" };
-  branch: { slug: string; name: string; address: string };
-  branches: { slug: string; name: string }[];
+  /** The staff member's home branch; null for an admin, who works on both. */
+  branch: { name: string } | null;
   counts: { frames: number; sunglasses: number; bookings: number; enquiries: number };
   children: ReactNode;
 };
 
 type Item = { href: string; label: string; icon: AdminIconName; count?: number; countLabel?: string };
 
-export function AdminShell({ user, branch, branches, counts, children }: ShellProps) {
+export function AdminShell({ user, branch, counts, children }: ShellProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState(false);
-  const [pending, startTransition] = useTransition();
   const menuBtn = useRef<HTMLButtonElement>(null);
   const side = useRef<HTMLElement>(null);
   const admin = user.role === "admin";
@@ -104,7 +103,7 @@ export function AdminShell({ user, branch, branches, counts, children }: ShellPr
           <span className="adm-user">
             <span className="adm-user__name">{user.name}</span>
             <span className="adm-badge adm-badge--gold">{admin ? "Admin" : "Staff"}</span>
-            <span className="adm-user__branch">{branch.name}</span>
+            {branch && <span className="adm-user__branch">{branch.name}</span>}
           </span>
           <ThemeToggle />
           {/* No prefetch: every staff page would otherwise render the public homepage (and its frames and camps) in the background */}
@@ -115,29 +114,6 @@ export function AdminShell({ user, branch, branches, counts, children }: ShellPr
 
       <div className="adm">
         <nav ref={side} className={`adm-side ${open ? "is-open" : ""}`} id="adm-side" aria-label="Staff area" inert={phone && !open}>
-          <Link className="btn btn--primary adm-side__add" href="/admin/frames/new"><AdminIcon name="plus" className="icon icon--sm" />Add frame</Link>
-          <div className="adm-branch">
-            {admin ? (
-              <>
-                <label className="caps adm-side__label" htmlFor="adm-branch">Working on branch</label>
-                <select
-                  className="adm-select"
-                  id="adm-branch"
-                  value={branch.slug}
-                  disabled={pending}
-                  onChange={(e) => {
-                    const slug = e.target.value;
-                    startTransition(async () => { await setWorkingBranch(slug); router.refresh(); });
-                  }}
-                >
-                  {branches.map((b) => <option key={b.slug} value={b.slug}>{b.name}</option>)}
-                </select>
-              </>
-            ) : (
-              <><p className="caps adm-side__label">Your branch</p><b>{branch.name}</b></>
-            )}
-            <address className="adm-branch__addr"><AdminIcon name="pin" className="icon icon--sm" />{branch.address}</address>
-          </div>
           {navLinks(main)}
           {admin && (
             <div>

@@ -59,7 +59,7 @@ test("a forged session cookie gets past the gate but sees nothing", async ({ req
   const res = await request.get("/admin", { headers: { cookie: "better-auth.session_token=forged.value" } });
   const html = text(await res.text());
   expect(html).not.toContain("On the site now");
-  expect(html).not.toContain("Working on branch");
+  expect(html).not.toContain("Recent changes");
 });
 
 test("a switched-off account can't sign in", async ({ request }) => {

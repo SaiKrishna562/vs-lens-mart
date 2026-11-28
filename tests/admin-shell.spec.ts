@@ -54,18 +54,25 @@ test("staff dashboard: their own frames, no approval queue and no settings", asy
   await expect(page.getByRole("heading", { name: "Your frames in progress" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Waiting for your approval" })).toHaveCount(0);
   await expect(page.locator("#adm-side").getByRole("link", { name: "Staff accounts" })).toHaveCount(0);
-  await expect(page.locator("#adm-side")).toContainText("Your branch");
+  // Staff see their own branch in the top bar; there's no branch box in the sidebar
+  await expect(page.locator(".adm-user__branch")).toHaveCount(1);
+  await expect(page.locator("#adm-side select, #adm-side address")).toHaveCount(0);
 });
 
-test("the admin's branch choice changes the shell and survives a reload", async ({ page }) => {
+test("an admin works on both branches: no branch switcher or Add frame in the sidebar", async ({ page }) => {
   await signInUI(page, "admin");
   if (!isDesktop(page)) await page.getByRole("button", { name: "Menu" }).click();
-  await page.locator("#adm-branch").selectOption("patelguda");
-  await expect(page.locator(".adm-branch__addr")).toContainText("Falcon One Shopping Plaza");
-  await page.reload();
-  await expect(page.locator("#adm-branch")).toHaveValue("patelguda");
-  await page.locator("#adm-branch").selectOption("indresham"); // leave it as it was
-  await expect(page.locator(".adm-branch__addr")).toContainText("Citizens Colony");
+  const side = page.locator("#adm-side");
+  await expect(side.locator("select, address")).toHaveCount(0);
+  await expect(side.getByRole("link", { name: "Add frame" })).toHaveCount(0);
+  await expect(page.locator(".adm-user__branch")).toHaveCount(0);
+  // The dashboard shows both branches, and today's bookings start on both
+  await expect(page.locator(".adm-head")).toContainText("Admin · Both branches");
+  await expect(page.getByRole("heading", { name: "Indresham branch" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Patelguda branch" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Both branches" })).toBeChecked();
+  await page.goto("/admin/bookings");
+  await expect(page.locator("#branch")).toHaveValue("both");
 });
 
 test("frames list: search finds a frame, and Sold out saves to the database", async ({ page }) => {

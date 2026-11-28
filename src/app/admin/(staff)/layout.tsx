@@ -22,11 +22,11 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const [slug, allBranches] = await Promise.all([workingBranch(staff), getBranches()]);
   const n = await withRole(staff.role, (tx) => counts(tx, staff.id), staff.id);
   const branch = allBranches.find((b) => b.slug === slug) ?? allBranches[0];
+  const admin = staff.role === "admin";
   return (
     <AdminShell
       user={{ name: staff.name, role: staff.role }}
-      branch={{ slug: branch.slug, name: branch.name, address: branch.address }}
-      branches={allBranches.map((b) => ({ slug: b.slug, name: b.name }))}
+      branch={admin ? null : { name: branch.name }}
       counts={{
         frames: staff.role === "admin" ? n.waitingFrames : n.myOpen,
         sunglasses: staff.role === "admin" ? n.waitingSunglasses : 0,
