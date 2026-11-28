@@ -42,6 +42,10 @@ test("shop facts come from the database, with Since 1999 and no year count", asy
   await expect(page.locator(".u-hours")).toHaveText(/Open 7 days, 9 AM–9:30 PM/);
   await expect(page.locator(".footer")).toContainText("Plot No 30/Part Block-B");
   await expect(page.locator(".footer")).toContainText("Falcon One Shopping Plaza");
+  // The staff sign-in is the last quick link
+  const quick = page.locator(".footer h2", { hasText: "Quick links" }).locator("xpath=..").getByRole("link");
+  await expect(quick.last()).toHaveText("Admin / staff login");
+  await expect(quick.last()).toHaveAttribute("href", "/admin/login");
   // The shared header and footer: never a hard-coded year count, never the DUMMY D7 "free" claim
   for (const part of [".site-header", ".footer"]) {
     await expect(page.locator(part)).not.toContainText(/\b2[57] years\b/i);

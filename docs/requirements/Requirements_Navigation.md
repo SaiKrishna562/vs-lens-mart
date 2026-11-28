@@ -61,7 +61,7 @@ Order changed by the client on 2026-10-21: Home and About first. Eye camps remov
 | 7 | Contact | Plain link | `/contact` (both branches, maps, enquiry form) |
 
 - No more than 7 top-level items. Adding an item means removing one. Labels never wrap; at 1180–1279 px the items use tighter spacing.
-- The footer's quick links follow the same order (Home, About us, then the product pages).
+- The footer's quick links follow the same order (Home, About us, then the product pages). The last one is **Admin / staff login** (`/admin/login`, one sign-in page for both roles; developer request 2026-11-29). Search engines still don't crawl `/admin` (`robots.ts`).
 - Gallery is not a top-level item. It's reached from the About page, and `/gallery` stays a valid page.
 
 **Differences from the homepage design image:**

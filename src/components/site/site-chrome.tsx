@@ -91,6 +91,8 @@ export function StickyBar() {
 const QUICK_LINKS = [
   ["Home", "/"], ["About us", "/about"], ["Frames", "/frames"], ["Sunglasses", "/sunglasses"], ["Lenses", "/lenses"],
   ["Book an eye test", "/book-eye-test"], ["Eye camps", "/eye-camps"], ["Gallery", "/gallery"], ["Contact", "/contact"],
+  // Last: the staff area's sign-in, for both admin and staff (developer request 2026-11-29)
+  ["Admin / staff login", "/admin/login"],
 ] as const;
 
 export async function SiteFooter() {
