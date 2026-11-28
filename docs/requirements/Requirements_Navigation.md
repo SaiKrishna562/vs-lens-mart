@@ -91,7 +91,7 @@ General rules:
 
 | Column | Items | Data |
 |---|---|---|
-| Shop for | Men · Women · Kids (photo tiles) | Static labels. **TODO (client):** real product photos for each tile. No stock photos of people; people only with written consent. |
+| Shop for | Men · Women · Kids (photo tiles) | Static labels. **TODO (client):** real product photos for each tile. Real people only with written consent; AI-generated photos (`public/photos/naiv/`) are in use. |
 | Shape | Rectangle · Square · Round · Cat-eye · Aviator | Static list from the mockup. Shape is one of the client's filters (Q27). **TODO (client):** confirm the shapes stocked. |
 | Brands | A short list of brands and an "All brands →" link | Database (`frames`). **TODO (client):** frame brands stocked; mockups use `DUMMY` C4. |
 | Price range | Everyday "from ₹…" · Premium "from ₹…" · Kids "from ₹…" | The minimum price per tier from the database. Frames show the exact ₹ price (Q21, Q22). **TODO (client):** tier names and price boundaries. |

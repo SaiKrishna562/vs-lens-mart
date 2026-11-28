@@ -63,7 +63,7 @@ Layout from the design image: the photo on the right, with text and buttons on t
 | Legacy line | "Since 1999" in brass caps, near the eyebrow or under the buttons | Q12: shown prominently. |
 | Primary button | Gold pill "Explore our frames", linking to `/frames` | `CLAUDE.md` |
 | Secondary button | White outline pill "Book an eye test", linking to `/book-eye-test` | `CLAUDE.md` |
-| Photo | A real photo of the shop, staff or family with a customer | **TODO (client):** photo, with the consent of everyone shown. Until then the mockup uses the photo part of the design image, tagged `DUMMY` (C12). Its people are AI-generated, so it **can't go on the live site** (`CLAUDE.md` never-do). |
+| Photo | A real photo of the shop, staff or family with a customer | **TODO (client):** photo, with the consent of everyone shown. Until then the mockup uses the photo part of the design image, tagged `DUMMY` (C12). In the app the hero uses AI-generated photos, kept as the final photos (developer decision 2026-11-28). |
 | Overlay | Navy gradient behind the text side so it stays readable on any photo | `CLAUDE.md` |
 
 - Only the two buttons in the hero. No "Virtual try-on" button until the try-on module exists.
@@ -222,7 +222,6 @@ Done when:
 8. **Live site:**
    - No `DUMMY` value appears.
    - No made-up reviews appear.
-   - No stock or generated people appear.
    - "Free eye test" appears only after the client confirms.
 9. **Mobile (360 px):**
    - There's no horizontal page scroll; the featured-frames row scrolls inside itself.
@@ -255,7 +254,7 @@ Done when:
 
 - **Hero photos: a slideshow** (developer decision 2026-10-25; the signed-off mockup has one still photo, so show the client):
   - **How it works:** the photos cross-fade every 6 s (fades only); a pause button and dots sit bottom-right; with reduced motion only the first photo shows, with no controls. Only the first photo loads straight away.
-  - **For now:** 5 AI-generated photos (`DUMMY` C12) in `public/dummy/hero/` (gitignored), shown **only while developing**. A production build shows the plain navy hero, a test checks that, and `check:launch` fails while the folder has images.
+  - 5 AI-generated photos in `public/photos/hero/`, kept as the final photos (developer decision 2026-11-28) and shown in production; a test checks that.
   - **With the client's real photos:** move them to a real folder, list them in the page instead of `dummyHeroPhotos()`, and give each one alt text describing it (the dummy ones are decorative, `alt=""`).
 - **Nav on Home** (developer decision 2026-10-25): see-through navy with white text over the hero, more navy past it, as in the signed-off mockup. Other pages keep the white light-mode bar. Done in CSS with `body:has(.hero--home)`, so nothing flashes while loading.
 - **Database sections:**

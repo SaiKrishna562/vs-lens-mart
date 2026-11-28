@@ -46,7 +46,7 @@ The navigation and footer are shared. The menu highlights "About".
   - Eyebrow: "OUR STORY".
   - `h1`: "A family that cares, since 1999."
   - Subtext: "For **{years}** years, VS Lens Mart has helped families in Indresham and Patelguda see clearly. Honest advice, careful eye testing and frames for every budget." `{years}` = current year − 1999, calculated in code.
-- **Photo:** a family or shop photo on the right. **TODO (client):** real photo with consent; the mockup uses a labelled placeholder (no generated people).
+- **Photo:** a family or shop photo on the right. **TODO (client):** real photo with consent, or an AI-generated image (allowed since 2026-11-28); the mockup uses a labelled placeholder.
 
 ### 3.2 Founder and family `#family`
 
@@ -136,7 +136,7 @@ Done when:
 7. **Live site:**
    - No `DUMMY` values.
    - No invented milestones or reviews.
-   - No generated people; staff and customer photos only with written consent.
+   - Real staff and customer photos only with written consent (AI-generated images are allowed).
    - Dr. N. Venkateswarlu is not called the founder unless confirmed.
 8. **Mobile (360 px):** a single column, the timeline readable, no horizontal scroll, and content not hidden by the sticky bar.
 9. Both light and dark mode read clearly; with reduced motion on, nothing animates.

@@ -3,7 +3,7 @@
 /* Home hero photos as a slow cross-fade (developer decision 2026-10-25; the
    signed-off mockup has one still photo). Fades only, every 6 s, with a pause
    button and dots; one still photo with reduced motion. Only the first photo
-   loads straight away. Development only for now: the photos are DUMMY C12. */
+   loads straight away. The photos are in public/photos/hero. */
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/site/icons";

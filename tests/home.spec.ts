@@ -58,12 +58,11 @@ test("hero: three lines with the years worked out from 1999, exactly two buttons
   await expect(buttons.nth(1)).toHaveAttribute("href", "/book-eye-test");
   await expect(page.getByText(/try[- ]on/i)).toHaveCount(0);
   await expect(page.locator(".hero__legacy")).toContainText("Since 1999");
-  // The DUMMY C12 hero slideshow (AI-generated people) shows only while developing, never in a build
-  await expect(page.locator(".hero img, .hero__ctl")).toHaveCount(0);
-  // Nor the DUMMY C24 photos (homepage tiles, the mega menus' Shop for tiles and Eye care cards)
-  await expect(page.locator(".cat__img, .tile__img, .card__img")).toHaveCount(0);
-  await expect(page.locator(".cat .ph")).toHaveCount(4);
-  expect(await page.locator(".hero").getAttribute("style"), "no blurred backdrop photo either").toBeNull();
+  // The site photos in public/photos (AI-generated, kept as final 2026-11-28) show in a production build:
+  // the hero slideshow and the four "Find your frame" tiles
+  await expect(page.locator(".hero img").first()).toBeAttached();
+  await expect(page.locator(".cat__img")).toHaveCount(4);
+  expect(await page.locator(".hero").getAttribute("style"), "blurred backdrop photo").toContain("/photos/hero/");
   await expect(page.locator("main h2")).toHaveText([
     "Welcome to the Optical Family", "Find your frame", "Featured frames", "Every lens, checked by experts",
     "Eye camps", "What our customers say", "Our branches", "Book your eye test",

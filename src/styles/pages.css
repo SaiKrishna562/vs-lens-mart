@@ -706,7 +706,7 @@ main [id] { scroll-margin-top: calc(var(--utility-h) + var(--nav-h) + var(--s-4)
   .hero__slide { transition: none; }
 }
 
-/* Live additions: category photos (DUMMY C24 while developing), in the same box as the
+/* Live additions: category photos (public/photos/naiv), in the same box as the
    placeholder: 4:5 on the homepage, 3:4 in the mega menus (site-chrome.css .tile).
    The photo fills the box (next/image fill needs the positioned box). The Eye care
    menu's cards get the same treatment at 16:10. */

@@ -2,13 +2,12 @@
    from the signed-off mockup. Server-rendered; nav.tsx shows and hides them.
    Brands and "from ₹" prices come from the database (approved, active rows).
    A column with nothing to show is left out, so the menu never says "₹0".
-   Photo boxes stay as placeholders until the client sends real photos (no
-   stock photos, no generated people); while developing, the Shop for tiles
-   show the DUMMY C24 photos (src/lib/dummy-photos.ts), never in a build. The eye test is not called "free"
+   The Shop for tiles and Eye care cards show the AI-generated photos in
+   public/photos/naiv (src/lib/site-photos.ts). The eye test is not called "free"
    until the client confirms (DUMMY D7). */
 import Image from "next/image";
 import Link from "next/link";
-import { dummyPhoto, shopForPhoto } from "@/lib/dummy-photos";
+import { shopForPhoto, sitePhoto } from "@/lib/site-photos";
 import type { MenuData, PriceLink } from "@/lib/queries/site";
 import { priceTiersDummy } from "@/lib/site-config";
 import { DummyTag } from "./dummy-tag";
@@ -139,7 +138,7 @@ export function LensesPanel({ menu }: { menu: MenuData }) {
   );
 }
 
-/** `photo`: the card's DUMMY C24 photo in public/dummy/naiv, shown only while developing. */
+/** `photo`: the card's photo in public/photos/naiv. */
 const careCards: { href: string; icon: IconName; title: string; text: string; photo: string }[] = [
   // Not "free" until the client confirms (DUMMY D7)
   { href: "/book-eye-test", icon: "eye", title: "Book an eye test", text: "Pick a branch, date and time. To reschedule, call or WhatsApp the branch.", photo: "Book-an-eyetest" },
@@ -157,10 +156,10 @@ export function EyeCarePanel() {
         </Col>
         <div className="cards">
           {careCards.map((c) => {
-            const photo = dummyPhoto("naiv", c.photo);
+            const photo = sitePhoto("naiv", c.photo);
             return (
             <Link key={c.href} className="card" href={c.href} prefetch={false}>
-              {/* Photo placeholder until the client's photos arrive (a DUMMY photo while developing) */}
+              {/* The photo, or an icon placeholder if the file is missing */}
               {photo ? <div className="card__img"><Image src={photo} alt="" fill sizes="260px" /></div>
                 : <div className="ph" aria-hidden="true"><Icon name={c.icon} className="icon icon--lg" /></div>}
               <span className="card__title">{c.title} <Icon name="arrow" /></span>

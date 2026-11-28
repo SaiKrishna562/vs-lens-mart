@@ -159,7 +159,7 @@ Done when:
    - There's no try-on button, except on try-on frames once Phase 6 is switched on (`Requirements_TryOn.md`).
 8. **Empty states:** no results and no frames each show the right message from 3.6.
 9. **Mobile (360 px):** 2-column grid; the filter panel opens and closes, applies with "Show n frames" and closes with Esc; no horizontal page scroll; content isn't hidden by the sticky bar.
-10. **Live site:** no `DUMMY` values; no stock or generated people; no prices that don't come from the database.
+10. **Live site:** no `DUMMY` values; no prices that don't come from the database.
 11. Playwright tests at 360, 768 and 1440 px cover filters, URL sharing, sort, load more, favourites, Enquire, the detail page and the 404.
 
 ## 7. Open items

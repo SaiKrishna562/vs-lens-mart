@@ -8,7 +8,7 @@ Created 2026-10-09. These are **placeholder values** so mockups and development 
 - Mark every dummy value where it's used: `// DUMMY` in code, a `DUMMY` review tag in mockups.
 - **Nothing in this file may go live.** Before launch, every row must be replaced with a client-confirmed value or removed. Tick the **Replaced** box when it is.
 - Dummy contact details are deliberately unusable (`.example` domains, `00000` numbers), so no real person gets a customer's email, call or WhatsApp.
-- Dummy reviews and people must never appear on the live site (fake reviews, and `CLAUDE.md` bans stock or generated people).
+- Dummy reviews must never appear on the live site (fake reviews). AI-generated and stock photos are allowed (developer decision 2026-11-28).
 
 ## 1. Confirmed from the prescription card (real, not dummy)
 
@@ -61,9 +61,9 @@ Source: `docs/prescription_card.jpg`, received 2026-10-09.
 | C15 | About page timeline | 2010: "[Milestone]" (e.g. new testing equipment); 2016: first community eye camp. Shown between 1999 (confirmed) and 2022 (C3) | [ ] |
 | C14 | Sunglasses data | About 16 pairs: brands from C5, prices ₹999–₹8,990, lens types Polarized / UV protection / Tinted / Power sunglasses, lens colours Grey / Green / Brown / Gradient blue, codes `SG-20xx` | [ ] |
 | C13 | Frame categories | Eyeglasses · Computer glasses (Sunglasses is its own page). Frame code format `VSF-1024` | [ ] |
-| C24 | Category photos (menus and homepage) | AI-generated portraits for Men / Women / Kids frames and sunglasses (`public/dummy/naiv/men-frames.png` and so on, gitignored): the desktop mega-menu "Shop for" tiles and the homepage "Find your frame" tiles (Sunglasses uses `woman-sunglasses`); also the Eye care menu cards (`Book-an-eyetest`, `our-branches`, `eye-camps`; the branch photo is an invented shop front, not the real one). Development only; never in a production build | [ ] |
+| C24 | Category photos (menus and homepage) | AI-generated portraits for Men / Women / Kids frames and sunglasses (`public/photos/naiv/men-frames.png` and so on): the desktop mega-menu "Shop for" tiles and the homepage "Find your frame" tiles (Sunglasses uses `woman-sunglasses`); also the Eye care menu cards (`Book-an-eyetest`, `our-branches`, `eye-camps`; the branch photo is an invented shop front, not the real one). **Kept as the final photos** (developer decision 2026-11-28): shown on the live site | [x] |
 | C25 | Try-on sample pictures (Phase 6) | Development only, not in use yet: see-through front-view pictures for a few seed frames, and a sample face for the staff preview and the tests, kept out of git (the face from a person who agreed to it). Added to the DUMMY register in `site-config.ts` when release 6.1 first uses them. Real try-on pictures come from the client's own frame photos (`Requirements_TryOn.md`) | [ ] |
-| C12 | Homepage hero photo | The photo part of `docs/Premium Eyewear Visionary Hero.png` (removed from the repository 2026-11-25; still in git history) (AI-generated people), cropped to `mockups/assets/hero-dummy.jpg`. Mockups only; never live. In the app: an AI-generated hero slideshow in `public/dummy/hero/` (gitignored), development only; production shows no photo until the client's real ones arrive | [ ] |
+| C12 | Homepage hero photo | The photo part of `docs/Premium Eyewear Visionary Hero.png` (removed from the repository 2026-11-25; still in git history) (AI-generated people), cropped to `mockups/assets/hero-dummy.jpg`. Mockups only; never live. In the app: an AI-generated hero slideshow in `public/photos/hero/`, **kept as the final photos** (developer decision 2026-11-28) and shown on the live site | [x] |
 | C11 | Photos | Grey placeholders with a label (already in `mockups/styles.css`). Internet photos only after approval, see section 6 | [ ] |
 
 ## 4. Dummy answers to the 8 (+1) contradictions

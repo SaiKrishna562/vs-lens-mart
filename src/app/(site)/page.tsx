@@ -17,7 +17,7 @@ import { hoursLine } from "@/components/site/site-chrome";
 import { getCatalogue } from "@/lib/catalogue-data";
 import { longDate, timeRange } from "@/lib/camp-rules";
 import { getCamps, getLenses, getTestimonials } from "@/lib/content-data";
-import { dummyPhoto, dummyPhotos, shopForPhoto } from "@/lib/dummy-photos";
+import { shopForPhoto, sitePhoto, sitePhotos } from "@/lib/site-photos";
 import { EYE_TEST_FREE, site } from "@/lib/site-config";
 import { getBranches, getClosures } from "@/lib/site-data";
 import { storeJson } from "@/lib/store-data";
@@ -28,19 +28,18 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-/** Label, link, placeholder icon, and its DUMMY C24 photo while developing. */
+/** Label, link, placeholder icon, and its photo (public/photos/naiv). */
 const categories = (): [string, string, IconName, string | null][] => [
   ["Men", "/frames?for=men", "glasses", shopForPhoto("Men", "frames")],
   ["Women", "/frames?for=women", "glasses", shopForPhoto("Women", "frames")],
   ["Kids", "/frames?for=kids", "glasses", shopForPhoto("Kids", "frames")],
-  ["Sunglasses", "/sunglasses", "sun", dummyPhoto("naiv", "woman-sunglasses")],
+  ["Sunglasses", "/sunglasses", "sun", sitePhoto("naiv", "woman-sunglasses")],
 ];
 
 /* Home (Requirements_HomePage.md), from the signed-off mockups/home.html.
-   The hero's photos are DUMMY C12 (AI-generated people): a slideshow while
-   developing, nothing in production, until the client's real shop photos arrive. The founder
-   story is DUMMY (C1, C3), as on About. Category tiles wait for the client's
-   product photos. Hours, branch names and numbers come from the database, and
+   The hero is a slideshow of the AI-generated photos in public/photos/hero
+   (kept as final photos, 2026-11-28). The founder
+   story is DUMMY (C1, C3), as on About. Category tiles use public/photos/naiv. Hours, branch names and numbers come from the database, and
    so do featured frames, lens brands, camps, reviews and branches: each of those
    sections is left out when it has nothing to show. */
 export default async function HomePage() {
@@ -53,7 +52,7 @@ export default async function HomePage() {
   const past = camps.past.slice(0, 4);
   const names = branches.map((b) => b.name);
   const hours = hoursLine(branches);
-  const slides = dummyPhotos("hero"); // DUMMY C12, development only
+  const slides = sitePhotos("hero");
 
   return (
     <>
@@ -74,7 +73,7 @@ export default async function HomePage() {
             <Link className="btn btn--primary" href="/frames">Explore our frames <Icon name="arrow" className="icon icon--sm" /></Link>
             <Link className="btn btn--outline" href="/book-eye-test">Book an eye test</Link>
           </div>
-          <p className="caps hero__legacy">Since {site.since} · {names.join(" & ")} <DummyTag id="C12" /></p>
+          <p className="caps hero__legacy">Since {site.since} · {names.join(" & ")}</p>
         </div>
       </section>
 
