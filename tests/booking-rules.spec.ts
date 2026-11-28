@@ -3,6 +3,7 @@
    days, full slots, and the form's checks. */
 import { expect, test } from "@playwright/test";
 import { addDays, bookingFields, BOOKING, cleanPhone, dayLabel, isDay, isOffered, newReference, nowInIndia, slotsFor, timeLabel } from "../src/lib/booking-rules";
+import { NORMAL } from "../src/lib/holiday-rules";
 import { enquiryFields, frameFromUrl, topicFromUrl } from "../src/lib/enquiry-rules";
 import { campSlug, isUpcoming as campUpcoming, longDate, timeRange } from "../src/lib/camp-rules";
 
@@ -10,7 +11,7 @@ const HOURS = { opens: "09:00", closes: "21:30", openDays: ["Mon", "Tue", "Wed",
 const NOW = { day: "2026-10-24", minutes: 10 * 60 + 5 }; // Sat 24 Oct, 10:05 AM in India
 
 test("slots run every 20 minutes from opening to 30 minutes before closing", () => {
-  const r = slotsFor("2026-10-25", HOURS, [], {}, NOW);
+  const r = slotsFor("2026-10-25", HOURS, NORMAL, {}, NOW);
   expect(r.state).toBe("open");
   if (r.state !== "open") return;
   expect(r.slots[0].time).toBe("09:00");
@@ -19,25 +20,25 @@ test("slots run every 20 minutes from opening to 30 minutes before closing", () 
 });
 
 test("today: nothing sooner than 2 hours from now", () => {
-  const r = slotsFor(NOW.day, HOURS, [], {}, NOW);
+  const r = slotsFor(NOW.day, HOURS, NORMAL, {}, NOW);
   expect(r.state === "open" && r.slots[0].time).toBe("12:20"); // 10:05 + 2 h = 12:05, next slot 12:20
-  expect(slotsFor(NOW.day, HOURS, [], {}, { day: NOW.day, minutes: 20 * 60 }).state, "too late today").toBe("none");
+  expect(slotsFor(NOW.day, HOURS, NORMAL, {}, { day: NOW.day, minutes: 20 * 60 }).state, "too late today").toBe("none");
 });
 
 test("the window: from today up to 30 days ahead, never the past", () => {
-  expect(slotsFor(addDays(NOW.day, BOOKING.windowDays), HOURS, [], {}, NOW).state).toBe("open");
-  expect(slotsFor(addDays(NOW.day, BOOKING.windowDays + 1), HOURS, [], {}, NOW).state).toBe("outside");
-  expect(slotsFor(addDays(NOW.day, -1), HOURS, [], {}, NOW).state).toBe("outside");
-  expect(slotsFor("2026-02-30", HOURS, [], {}, NOW).state, "not a real date").toBe("outside");
+  expect(slotsFor(addDays(NOW.day, BOOKING.windowDays), HOURS, NORMAL, {}, NOW).state).toBe("open");
+  expect(slotsFor(addDays(NOW.day, BOOKING.windowDays + 1), HOURS, NORMAL, {}, NOW).state).toBe("outside");
+  expect(slotsFor(addDays(NOW.day, -1), HOURS, NORMAL, {}, NOW).state).toBe("outside");
+  expect(slotsFor("2026-02-30", HOURS, NORMAL, {}, NOW).state, "not a real date").toBe("outside");
 });
 
 test("closed days and days the branch doesn't open have no slots", () => {
-  expect(slotsFor("2026-11-08", HOURS, ["2026-11-08"], {}, NOW).state).toBe("closed");
-  expect(slotsFor("2026-10-25", { ...HOURS, openDays: ["Mon"] }, [], {}, NOW).state, "25 Oct is a Sunday").toBe("closed");
+  expect(slotsFor("2026-11-08", HOURS, { state: "closed", note: null }, {}, NOW).state).toBe("closed");
+  expect(slotsFor("2026-10-25", { ...HOURS, openDays: ["Mon"] }, NORMAL, {}, NOW).state, "25 Oct is a Sunday").toBe("closed");
 });
 
 test("a slot with 2 bookings is full and can't be taken", () => {
-  const r = slotsFor("2026-10-25", HOURS, [], { "16:20": BOOKING.capacity, "16:40": 1 }, NOW);
+  const r = slotsFor("2026-10-25", HOURS, NORMAL, { "16:20": BOOKING.capacity, "16:40": 1 }, NOW);
   expect(r.state === "open" && r.slots.find((s) => s.time === "16:20")?.full).toBe(true);
   expect(r.state === "open" && r.slots.find((s) => s.time === "16:40")?.full).toBe(false);
   expect(isOffered(r, "16:20")).toBe(false);

@@ -3,6 +3,7 @@
    again, because anything a browser sends can be faked). No server imports.
    "Today" and "now" are always India time, whatever the device's clock zone. */
 import { z } from "zod";
+import type { DayRule } from "./holiday-rules";
 
 /* DUMMY C18 (docs/dummy-data.md): the client hasn't confirmed these yet. */
 export const BOOKING = {
@@ -47,13 +48,16 @@ export type DaySlots = { state: "closed" | "outside" | "none" } | { state: "open
 
 /**
  * The slots of one branch on one day: within opening hours, at least the notice
- * period from now, inside the booking window, not on a closed day. `booked`
- * holds counts only ("16:20" → 2), never who booked.
+ * period from now, inside the booking window, not on a closed day. `rule` is
+ * that day's holiday rule (holiday-rules.ts dayRule): closed, or open only part
+ * of the day. `booked` holds counts only ("16:20" → 2), never who booked.
  */
-export function slotsFor(day: string, hours: BranchHours, closedDays: string[], booked: Record<string, number>, now = nowInIndia()): DaySlots {
+export function slotsFor(day: string, hours: BranchHours, rule: DayRule, booked: Record<string, number>, now = nowInIndia()): DaySlots {
   if (!inWindow(day, now.day)) return { state: "outside" };
-  if (closedDays.includes(day) || !hours.openDays.includes(weekday(day))) return { state: "closed" };
-  const first = toMinutes(hours.opens), last = toMinutes(hours.closes) - BOOKING.lastStartBeforeClose;
+  if (rule.state === "closed" || !hours.openDays.includes(weekday(day))) return { state: "closed" };
+  const opens = rule.state === "hours" && rule.opens > hours.opens ? rule.opens : hours.opens;
+  const closes = rule.state === "hours" && rule.closes < hours.closes ? rule.closes : hours.closes;
+  const first = toMinutes(opens), last = toMinutes(closes) - BOOKING.lastStartBeforeClose;
   const earliest = day === now.day ? now.minutes + BOOKING.noticeMinutes : -1;
   const slots: Slot[] = [];
   for (let m = first; m <= last; m += BOOKING.slotMinutes) {

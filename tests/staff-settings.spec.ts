@@ -7,6 +7,7 @@ import { betterAuth } from "better-auth";
 import pg from "pg";
 import { authOptions } from "../src/lib/auth-options";
 import { addDays, dayLabel, nowInIndia } from "../src/lib/booking-rules";
+import { longDay } from "../src/lib/holiday-rules";
 import { branches as seedBranches } from "../src/lib/site-config";
 import { PASSWORD_MIN } from "../src/lib/staff-rules";
 import { accounts, connect, need, type Role } from "./helpers";
@@ -90,19 +91,21 @@ test("branches: the admin's change reaches the footer and the booking times at o
   }
 });
 
-test("holidays: staff see them read-only, and the database refuses a staff closed day", async ({ browser }) => {
+test("holidays: staff see the calendar read-only, and the database refuses a staff holiday", async ({ browser }) => {
   const page = await as(browser, "staff");
   await page.goto("/admin/holidays");
-  await expect(page.getByText("Only an admin can add or remove closed days.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add closed day" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /^Remove/ })).toHaveCount(0);
+  await expect(page.getByText("Only an admin can add, change or remove holidays.")).toBeVisible();
+  await expect(page.getByRole("group", { name: /^[A-Z][a-z]+ \d{4}$/ }), "the calendar").toBeVisible();
+  await expect(page.getByRole("button", { name: /^Add a holiday/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^(Remove|Edit) / })).toHaveCount(0);
   const c = await connect("app");
   await c.query("select set_config('app.role', 'staff', false)");
   await expect(c.query("insert into branch_closures (day, note) values (current_date + 40, 'E2E staff')"), "staff can't add").rejects.toThrow(/row-level security/);
+  await expect(c.query("insert into branch_closures (day, repeat, kind, opens, closes) values (current_date + 40, 'weekly', 'hours', '10:00', '14:00')"), "nor a repeating one").rejects.toThrow(/row-level security/);
   await c.end();
 });
 
-test("holidays: the admin closes a day; bookings on it are flagged; the booking form and Contact show it; removing opens it again", async ({ browser }) => {
+test("holidays: the admin closes a day; bookings on it are flagged; the booking form, Contact and calendar show it; removing opens it again", async ({ browser }) => {
   const day = addDays(nowInIndia().day, 3);
   const c = await connect("owner");
   await c.query("select set_config('app.role', 'admin', false)");
@@ -113,19 +116,26 @@ test("holidays: the admin closes a day; bookings on it are flagged; the booking 
   try {
     const admin = await as(browser, "admin");
     await admin.goto("/admin/holidays");
-    await ready(admin, "#h-day");
+    await ready(admin, ".hol-day");
+    await admin.getByRole("button", { name: "Add a holiday", exact: true }).click();
     await admin.locator("#h-day").fill(day);
     await admin.locator("#h-branch").selectOption("indresham");
     await admin.getByLabel(/^Note/).fill("E2E festival");
-    await admin.getByRole("button", { name: "Add closed day" }).click();
-    const banner = admin.getByRole("status").filter({ hasText: "is now closed" });
-    await expect(banner).toContainText(`${dayLabel(day)} is now closed.`);
-    await expect(banner).toContainText("1 booking is already on this day");
+    await expect(admin.locator(".hol-summary")).toContainText(`Indresham: closed all day on ${longDay(day)}.`);
+    await admin.getByRole("button", { name: "Add holiday" }).click();
+    const banner = admin.getByRole("status").filter({ hasText: "Saved." });
+    await expect(banner).toContainText(`Indresham: closed all day on ${longDay(day)}.`);
+    await expect(banner).toContainText("1 booking is already");
     await expect(banner.getByRole("link", { name: "See the bookings" })).toHaveAttribute("href", `/admin/bookings?day=${day}&branch=both`);
+    // The calendar marks the day, and its label says so
+    await expect(admin.getByRole("button", { name: new RegExp(`^${longDay(day)}: Indresham closed`) })).toBeVisible();
 
+    await admin.getByRole("button", { name: "Add a holiday", exact: true }).click();
     await admin.locator("#h-day").fill(day);
-    await admin.getByRole("button", { name: "Add closed day" }).click();
-    await expect(admin.getByText("That day is already closed for this branch.")).toBeVisible();
+    await admin.locator("#h-branch").selectOption("indresham");
+    await admin.getByRole("button", { name: "Add holiday" }).click();
+    await expect(admin.getByText("This date already has a holiday for this branch. Edit that one instead.")).toBeVisible();
+    await admin.getByRole("button", { name: "Cancel" }).click();
 
     const site = await (await browser.newContext()).newPage();
     await site.goto(`/book-eye-test?branch=indresham&date=${day}`);
@@ -133,10 +143,10 @@ test("holidays: the admin closes a day; bookings on it are flagged; the booking 
     await site.goto("/contact");
     await expect(site.locator("article#indresham")).toContainText(`Closed on ${dayLabel(day)} (E2E festival)`);
 
-    const row = admin.locator(".bk-row", { hasText: "E2E festival" });
-    await row.getByRole("button", { name: /^Remove/ }).click();
-    await admin.getByRole("dialog").getByRole("button", { name: "Open this day" }).click();
-    await expect(row).toHaveCount(0);
+    const rows = admin.locator(".hol-row", { hasText: "E2E festival" });
+    await rows.first().getByRole("button", { name: /^Remove/ }).click();
+    await admin.getByRole("dialog").getByRole("button", { name: "Remove holiday" }).click();
+    await expect(rows).toHaveCount(0);
     await site.goto(`/book-eye-test?branch=indresham&date=${day}`);
     await expect(site.locator('input[name="time-choice"]').first(), "bookable again").toBeAttached();
   } finally {
@@ -145,6 +155,53 @@ test("holidays: the admin closes a day; bookings on it are flagged; the booking 
     await c2.query("delete from appointments where name = 'E2E Settings booking'");
     await c2.query("delete from branch_closures where note = 'E2E festival'");
     await c2.end();
+  }
+});
+
+test("holidays: a weekly part day limits the booking times every week; one date can be opened as usual", async ({ browser }) => {
+  const first = addDays(nowInIndia().day, 2), nextWeek = addDays(first, 7);
+  try {
+    const admin = await as(browser, "admin");
+    await admin.goto("/admin/holidays");
+    await ready(admin, ".hol-day");
+    await admin.getByRole("button", { name: "Add a holiday", exact: true }).click();
+    await admin.locator("#h-day").fill(first);
+    await admin.locator("#h-branch").selectOption("indresham");
+    await admin.locator(".rchoice", { hasText: "Open part of the day" }).click(); // the radio sits under its styled label
+    await admin.locator("#h-opens").fill("10:00");
+    await admin.locator("#h-closes").fill("14:00");
+    await admin.getByLabel(/^Every week/).check();
+    await admin.getByLabel(/^Every month/).check();
+    await expect(admin.getByLabel(/^Every week/), "only one repeat at a time").not.toBeChecked();
+    await admin.getByLabel(/^Every week/).check();
+    await admin.getByLabel(/^Note/).fill("E2E weekly");
+    await expect(admin.locator(".hol-summary")).toContainText(`Indresham: open 10 AM–2 PM every ${longDay(first).slice(0, 3)}`);
+    await admin.getByRole("button", { name: "Add holiday" }).click();
+    await expect(admin.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+    await expect(admin.locator(".hol-row", { hasText: "E2E weekly" }).first()).toContainText("Repeats every");
+
+    const site = await (await browser.newContext()).newPage();
+    for (const d of [first, nextWeek]) {
+      await site.goto(`/book-eye-test?branch=indresham&date=${d}`);
+      const times = site.locator('input[name="time-choice"]');
+      await expect(times.first(), d).toHaveValue("10:00");
+      await expect(times.last(), d).toHaveValue("13:20"); // last start 30 minutes before 2 PM
+    }
+    await site.goto("/contact");
+    await expect(site.locator("article#indresham")).toContainText(`${dayLabel(first)}: open 10 AM–2 PM (E2E weekly)`);
+
+    // The day panel of the first date offers to open it as usual, just that once
+    await admin.getByRole("button", { name: "Open Indresham as usual on this date" }).click();
+    await expect(admin.getByRole("status").filter({ hasText: "open as usual" })).toBeVisible();
+    await site.goto(`/book-eye-test?branch=indresham&date=${first}`);
+    await expect(site.locator('input[name="time-choice"]').first(), "normal hours again").toHaveValue("09:00");
+    await site.goto(`/book-eye-test?branch=indresham&date=${nextWeek}`);
+    await expect(site.locator('input[name="time-choice"]').first(), "the next week still part day").toHaveValue("10:00");
+  } finally {
+    const c = await connect("owner");
+    await c.query("select set_config('app.role', 'admin', false)");
+    await c.query("delete from branch_closures where note = 'E2E weekly' or (kind = 'open' and day = $1)", [first]);
+    await c.end();
   }
 });
 

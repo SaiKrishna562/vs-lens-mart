@@ -160,7 +160,7 @@ Decisions made while building. They don't change what the customer sees.
 
 - **Maps:** a Google Maps embed that needs no API key (`maps.google.com/maps?q=<address>&output=embed`). It loads only when its card is scrolled near, or on "Show map", so no request goes to Google before then. "Directions" uses the branch's `map_url` when the admin sets one, otherwise a Google Maps search for the address. Exact pins are still a TODO for the client.
 - **Open now / Closed now** is worked out in the visitor's browser in India time and refreshes every minute, because the page is pre-rendered. It's shown as text on a pill, not colour alone.
-- **The holiday line** comes from the `branch_closures` table (the next closed day, for that branch or both), so it changes when the admin edits holidays. The seed's Diwali row is still `DUMMY` D3.
+- **The holiday line** comes from the `branch_closures` table: the next special day for that branch, closed ("Closed on Tue 1 Dec (note)") or part day ("Tue 1 Dec: open 10 AM–2 PM (note)"), including repeating holidays. It changes when the admin edits holidays. "Open now" also follows today's part-day hours. The seed's Diwali row is still `DUMMY` D3.
 - **The enquiry form** uses the same checks, spam trap and per-minute limit as the booking form, and the public role can only add an enquiry.
 - **Prefill:** `?topic=` accepts the dashed form (`eye-test`); `?frame=` accepts only a frame code in the staff form's format, and a message that's only the prefilled "About frame …:" isn't accepted.
 - **Mobile number field:** up to 16 characters, so "+91 98765 43210" fits. The mockup's limit of 14 cut it off; the server keeps only the 10 digits.

@@ -43,7 +43,7 @@ Steps sit on one page, not separate pages, so nothing is lost on a slow phone co
 - **Limits:**
   - Slots less than **2 hours** from now are not offered (Q80 blank → `DUMMY`).
   - Slots that are **full** are shown disabled with "Full". Capacity is 2 bookings per slot per branch (Q76–78 "Not sure" → `DUMMY` C18).
-- **Closed days:** none (open 7 days). Holidays such as Diwali day come from admin (Q91, `DUMMY` D3); on a closed day all slots show "Closed".
+- **Closed days:** none (open 7 days). Holidays such as Diwali day come from admin (Q91, `DUMMY` D3); on a closed day all slots show "Closed". A holiday can also be a part day (the branch opens only some hours): then only slots inside those hours are offered, the last one 30 minutes before the part-day close. Holidays can repeat weekly, monthly or yearly (`Requirements_Admin.md` section 14).
 - **Availability check:** availability is fetched **as counts only** (slot → booked/capacity) from a server function. The browser never receives other customers' names, numbers or bookings.
 
 ### Step 3 · Your details

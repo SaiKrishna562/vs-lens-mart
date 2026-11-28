@@ -602,6 +602,29 @@ The following rules are followed:
 
 ---
 
+## Branch holidays redesign (repeats, part-day hours, calendar), 2026-11-29
+
+### Delegation
+
+Claude Code was asked to rebuild the staff holidays page: weekly, monthly and yearly holidays as checkboxes, part-day working hours, and a calendar to view and manage them.
+
+### Description
+
+Because it changed the database and how bookings work, Claude explored first and wrote a plan (plan mode), which the developer approved. One real choice was put to the developer: what "monthly" means. The developer asked for both kinds (same date, or the same "2nd Sunday"), to keep it friendly for the client.
+
+### Discernment
+
+- Claude traced every place that reads closed days (booking slots, the open/closed badge, the branch cards on Contact, About and Home), so a customer can't book during a holiday on any of them.
+- Overlap rules were made explicit (one-off beats repeating, closed beats part day, part days overlap, inside normal hours), so "open as usual on one date" works without a separate exceptions table.
+
+### Diligence
+
+- New unit tests for the date rules (weekly, both monthly kinds, the 31st, last Sunday, 29 Feb, end dates, overlaps) and end-to-end tests: a weekly part day limits booking times on two weeks, and "open as usual" restores one date.
+- The production build caught a real mistake: the branch card read the clock during pre-rendering, which Next.js 16 refuses. It was fixed by computing "today" inside the cached data.
+- Booking, Contact, About, Home and settings tests passed at 360, 768 and 1440 px; screenshots were checked in light and dark mode.
+
+---
+
 ## Current Documentation Created
 
 The project documentation currently includes:

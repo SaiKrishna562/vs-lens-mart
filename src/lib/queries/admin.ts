@@ -194,8 +194,12 @@ export function branchesAdmin(tx: Tx) {
 }
 
 /** Every closed day with its branch (null = both), soonest first. */
-export function closuresAdmin(tx: Tx) {
-  return tx.select({ id: branchClosures.id, day: branchClosures.day, branch: branches.name, note: branchClosures.note })
-    .from(branchClosures).leftJoin(branches, eq(branches.id, branchClosures.branchId)).orderBy(asc(branchClosures.day)).limit(500);
+/** Every branch holiday, for /admin/holidays (times as "HH:MM"). */
+export async function closuresAdmin(tx: Tx) {
+  const rows = await tx.select({
+    id: branchClosures.id, branchSlug: branches.slug, branch: branches.name, day: branchClosures.day, repeat: branchClosures.repeat,
+    until: branchClosures.until, kind: branchClosures.kind, opens: branchClosures.opens, closes: branchClosures.closes, note: branchClosures.note,
+  }).from(branchClosures).leftJoin(branches, eq(branches.id, branchClosures.branchId)).orderBy(asc(branchClosures.day)).limit(500);
+  return rows.map((r) => ({ ...r, opens: r.opens?.slice(0, 5) ?? null, closes: r.closes?.slice(0, 5) ?? null }));
 }
 

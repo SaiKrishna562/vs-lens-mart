@@ -4,12 +4,12 @@
    public role: getSlots returns counts only, and bookEyeTest can insert a
    booking but never read one back. Every rule is checked here again, whatever
    the browser sent. */
-import { and, eq, isNull, or } from "drizzle-orm";
-import { sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { branchClosures, branches } from "@/db/schema";
 import { placeBooking } from "@/lib/booking-core";
 import { bookingFields, fieldErrors, isDay, isOffered, newReference, slotsFor, type DaySlots } from "@/lib/booking-rules";
 import { withRole, type Tx } from "@/lib/db";
+import { dayRule, type HolidayEntry } from "@/lib/holiday-rules";
 import { purgeExpired } from "@/lib/retention";
 import { looksLikeSpam, withinLimit } from "@/lib/form-guard";
 
@@ -17,11 +17,21 @@ async function daySlots(tx: Tx, branchSlug: string, day: string): Promise<{ bran
   const [b] = await tx.select({ id: branches.id, opens: branches.opens, closes: branches.closes, openDays: branches.openDays })
     .from(branches).where(and(eq(branches.slug, branchSlug), eq(branches.isVisible, true)));
   if (!b) return null;
-  const closed = await tx.select({ day: branchClosures.day }).from(branchClosures)
-    .where(and(eq(branchClosures.day, day), or(eq(branchClosures.branchId, b.id), isNull(branchClosures.branchId))));
+  // This branch's (and both branches') holidays that could fall on the day; holiday-rules.ts decides
+  const rows = await tx.select({
+    day: branchClosures.day, repeat: branchClosures.repeat, until: branchClosures.until, kind: branchClosures.kind,
+    opens: branchClosures.opens, closes: branchClosures.closes, note: branchClosures.note,
+  }).from(branchClosures)
+    .where(and(
+      or(eq(branchClosures.branchId, b.id), isNull(branchClosures.branchId)),
+      sql`${branchClosures.day} <= ${day}::date`,
+      or(isNull(branchClosures.until), sql`${branchClosures.until} >= ${day}::date`),
+    ));
+  const holidays: HolidayEntry[] = rows.map((r) => ({ ...r, branchSlug: branchSlug, opens: r.opens?.slice(0, 5) ?? null, closes: r.closes?.slice(0, 5) ?? null }));
+  const hours = { opens: b.opens.slice(0, 5), closes: b.closes.slice(0, 5), openDays: b.openDays };
   const counts = await tx.execute(sql`select to_char(slot_start, 'HH24:MI') as t, booked from slot_counts(${b.id}::uuid, ${day}::date)`);
   const booked = Object.fromEntries((counts.rows as { t: string; booked: number }[]).map((r) => [r.t, Number(r.booked)]));
-  const result = slotsFor(day, { opens: b.opens.slice(0, 5), closes: b.closes.slice(0, 5), openDays: b.openDays }, closed.map((c) => c.day), booked);
+  const result = slotsFor(day, hours, dayRule(holidays, branchSlug, day, hours), booked);
   return { branchId: b.id, result };
 }
 

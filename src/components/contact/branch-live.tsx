@@ -5,16 +5,20 @@
    the Google map, which loads only when scrolled near or on "Show map". */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { nowInIndia, toMinutes, weekday } from "@/lib/booking-rules";
+import { dayRule, type HolidayEntry } from "@/lib/holiday-rules";
 import { time12 } from "@/lib/site-config";
 
-type Hours = { opens: string; closes: string; openDays: string[]; closedDays: string[] };
+/** `holidays`: the branch holidays (holiday-rules.ts), so today's part-day hours or closure count. */
+type Hours = { slug: string; opens: string; closes: string; openDays: string[]; holidays: HolidayEntry[] };
 
 function statusText(h: Hours): string {
   const now = nowInIndia();
-  const closedToday = h.closedDays.includes(now.day) || !h.openDays.includes(weekday(now.day));
-  if (closedToday) return "Closed today";
-  if (now.minutes >= toMinutes(h.opens) && now.minutes < toMinutes(h.closes)) return `Open now · until ${time12(h.closes)}`;
-  return `Closed now · opens ${time12(h.opens)}${now.minutes >= toMinutes(h.closes) ? " tomorrow" : ""}`;
+  const rule = dayRule(h.holidays, h.slug, now.day, { opens: h.opens.slice(0, 5), closes: h.closes.slice(0, 5) });
+  if (rule.state === "closed" || !h.openDays.includes(weekday(now.day))) return "Closed today";
+  const opens = rule.state === "hours" ? rule.opens : h.opens, closes = rule.state === "hours" ? rule.closes : h.closes;
+  if (now.minutes >= toMinutes(opens) && now.minutes < toMinutes(closes)) return `Open now · until ${time12(closes)}`;
+  // After closing, tomorrow's opening is the usual time
+  return now.minutes >= toMinutes(closes) ? `Closed now · opens ${time12(h.opens)} tomorrow` : `Closed now · opens ${time12(opens)}`;
 }
 const everyMinute = (cb: () => void) => { const t = setInterval(cb, 60_000); return () => clearInterval(t); };
 

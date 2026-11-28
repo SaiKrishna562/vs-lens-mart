@@ -53,14 +53,34 @@ export const branches = pgTable("branches", {
   ...audit,
 }, (t) => [check("branches_hours", sql`${t.closes} > ${t.opens}`)]);
 
-/* Closed days (festivals); the booking form offers no slots on them. Null branch = both. */
+/* Branch holidays (/admin/holidays). Null branch = both. One row is one entry:
+   - `day` is the date, or the first date of a repeat (src/lib/holiday-rules.ts
+     works out the others): weekly (same weekday), monthly_date (same date),
+     monthly_weekday (same "2nd Sunday" or "last Sunday"), yearly (same date);
+     it stops after `until` when set.
+   - `kind`: closed all day, open only `opens`–`closes` (part-day), or "open"
+     (open as usual: a one-off exception to a repeating entry).
+   The booking form, the open/closed badge and the branch cards follow them. */
+export const holidayRepeat = ["none", "weekly", "monthly_date", "monthly_weekday", "yearly"] as const;
+export const holidayKind = ["closed", "hours", "open"] as const;
 export const branchClosures = pgTable("branch_closures", {
   id: uuid("id").primaryKey().defaultRandom(),
   branchId: uuid("branch_id").references(() => branches.id, { onDelete: "cascade" }),
   day: date("day").notNull(),
+  repeat: text("repeat", { enum: holidayRepeat }).notNull().default("none"),
+  until: date("until"),
+  kind: text("kind", { enum: holidayKind }).notNull().default("closed"),
+  opens: time("opens"),
+  closes: time("closes"),
   note: text("note"),
   ...audit,
-}, (t) => [unique("branch_closures_day").on(t.branchId, t.day).nullsNotDistinct()]);
+}, (t) => [
+  check("branch_closures_repeat", sql`${t.repeat} in ('none', 'weekly', 'monthly_date', 'monthly_weekday', 'yearly')`),
+  check("branch_closures_kind", sql`${t.kind} in ('closed', 'hours', 'open')`),
+  check("branch_closures_hours", sql`(${t.kind} = 'hours') = (${t.opens} is not null and ${t.closes} is not null) and (${t.opens} is null or ${t.closes} > ${t.opens})`),
+  check("branch_closures_until", sql`${t.until} is null or (${t.repeat} <> 'none' and ${t.until} >= ${t.day})`),
+  index("branch_closures_day").on(t.day),
+]);
 
 /* ---------- Lookups, so filters stay consistent ("Ray-Ban", not "rayban") ---------- */
 export const brands = pgTable("brands", {

@@ -3,9 +3,10 @@
    transaction, so tests can run them directly; src/lib/site-data.ts caches them.
    They filter for approved, active and visible rows themselves, as well as
    relying on row-level security, so they're right whichever role runs them. */
-import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { branchClosures, branches, brands, frames, lenses } from "../../db/schema";
 import type { Tx } from "../db";
+import type { HolidayEntry } from "../holiday-rules";
 import { branches as branchSeed, isDummyPhone, PREMIUM_FROM, priceTiers, slugify } from "../site-config";
 
 export type Branch = {
@@ -104,12 +105,21 @@ export async function menuQuery(tx: Tx): Promise<MenuData> {
   };
 }
 
-export type Closure = { branchSlug: string | null; day: string; note: string | null };
+export type Closure = HolidayEntry;
 
-/** Closed days from today on (festivals); a null branch means both branches. */
+/** Branch holidays that still matter: one-off days from today on, and repeating
+    ones that haven't ended. A null branch means both branches; src/lib/holiday-rules.ts
+    works out which dates they fall on. */
 export async function closuresQuery(tx: Tx): Promise<Closure[]> {
-  return tx.select({ branchSlug: branches.slug, day: branchClosures.day, note: branchClosures.note })
-    .from(branchClosures).leftJoin(branches, eq(branches.id, branchClosures.branchId))
-    .where(sql`${branchClosures.day} >= (now() at time zone 'Asia/Kolkata')::date`)
+  const today = sql`(now() at time zone 'Asia/Kolkata')::date`;
+  const rows = await tx.select({
+    id: branchClosures.id, branchSlug: branches.slug, day: branchClosures.day, repeat: branchClosures.repeat, until: branchClosures.until,
+    kind: branchClosures.kind, opens: branchClosures.opens, closes: branchClosures.closes, note: branchClosures.note,
+  }).from(branchClosures).leftJoin(branches, eq(branches.id, branchClosures.branchId))
+    .where(or(
+      sql`${branchClosures.day} >= ${today}`,
+      and(ne(branchClosures.repeat, "none"), or(isNull(branchClosures.until), sql`${branchClosures.until} >= ${today}`)),
+    ))
     .orderBy(asc(branchClosures.day));
+  return rows.map((r) => ({ ...r, opens: r.opens?.slice(0, 5) ?? null, closes: r.closes?.slice(0, 5) ?? null }));
 }

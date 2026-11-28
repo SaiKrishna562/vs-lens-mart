@@ -6,6 +6,7 @@ import { DummyTag } from "@/components/site/dummy-tag";
 import { Icon } from "@/components/site/icons";
 import { eyeCareServices } from "@/components/site/menu-links";
 import { dayLabel } from "@/lib/booking-rules";
+import { nextChanges } from "@/lib/holiday-rules";
 import type { Branch, Closure } from "@/lib/queries/site";
 import { time12 } from "@/lib/site-config";
 import { BranchMap, OpenStatus } from "./branch-live";
@@ -15,21 +16,25 @@ const days = (b: Branch) => (b.openDays.length === 7 ? "Mon–Sun" : b.openDays.
 /** A closure's note without the seed's DUMMY marker (the tag shows it instead, in development). */
 const cleanNote = (n: string | null) => (n ?? "").replace(/\s*\(DUMMY[^)]*\)/, "").trim();
 
-export function BranchCard({ b, closures }: { b: Branch; closures: Closure[] }) {
-  const mine = closures.filter((c) => c.branchSlug === null || c.branchSlug === b.slug);
-  const next = mine[0];
+/** `closures`: the branch holidays, and the day they were read (getClosures). */
+export function BranchCard({ b, closures }: { b: Branch; closures: { today: string; entries: Closure[] } }) {
+  const mine = closures.entries.filter((c) => c.branchSlug === null || c.branchSlug === b.slug);
+  // The next day that isn't a normal day: closed, or open only part of the day
+  const next = nextChanges(mine, b.slug, closures.today, 1, { opens: b.opens.slice(0, 5), closes: b.closes.slice(0, 5) })[0];
+  const note = next ? cleanNote(next.rule.note) : "";
   return (
     <article className="branch" id={b.slug} aria-labelledby={`${b.slug}-name`}>
       <BranchMap name={b.name} address={`VS Lens Mart, ${b.address}`} />
       <div className="branch__body">
         <div className="branch__head">
           <h3 className="branch__name" id={`${b.slug}-name`}>{b.name}</h3>
-          <OpenStatus opens={b.opens} closes={b.closes} openDays={b.openDays} closedDays={mine.map((c) => c.day)} />
+          <OpenStatus slug={b.slug} opens={b.opens} closes={b.closes} openDays={b.openDays} holidays={mine} />
         </div>
         <p className="branch__row"><Icon name="pin" /><span>{b.address}</span></p>
         <p className="branch__row"><Icon name="clock" /><span>
           {days(b)} · {time12(b.opens)}–{time12(b.closes)}
-          {next && <><br />Closed on {dayLabel(next.day)}{cleanNote(next.note) && ` (${cleanNote(next.note)})`} <DummyTag id="D3" /></>}
+          {next && <><br />{next.rule.state === "closed" ? `Closed on ${dayLabel(next.day)}` : `${dayLabel(next.day)}: open ${time12(next.rule.opens)}–${time12(next.rule.closes)}`}{note && ` (${note})`}
+            {next.rule.note?.includes("DUMMY") && <> <DummyTag id="D3" /></>}</>}
         </span></p>
         <p className="branch__row"><Icon name="phone" /><span>{b.dummy ? "+91 00000 00000" : b.phone}{b.dummy && <> <DummyTag id="D2" /></>}</span></p>
         <ul className="pill-list" aria-label={`Services at ${b.name}`}>{eyeCareServices.map((s) => <li key={s.label}>{s.label}</li>)}</ul>

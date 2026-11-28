@@ -238,14 +238,17 @@ Done when:
 - **Numbers:** 10-digit Indian mobiles. The all-zero placeholder stays allowed, so the Patelguda number can remain `DUMMY` D2 until the client sends it; the card shows the D2 tag in development.
 - **Unsaved changes:** reloading or closing the tab asks first, and "Undo changes" restores the saved values.
 
-## 14. Build notes: Branch holidays (2026-10-24; not mocked up)
+## 14. Build notes: Branch holidays (2026-10-24; redesigned 2026-11-29; not mocked up)
 
-- **`/admin/holidays`:** a list of closed days, upcoming first; past days are folded away. Each row shows the date, the branch (or "Both branches") and an optional note (up to 60 characters, shown on Contact).
-- **Adding (admin only):** date (today or later), branch or both, note. The same day can't be closed twice for a branch, and closing both branches clashes with a day already closed for one of them.
-- **Bookings already on that day:** after adding, the page says how many there are, with a link to them in Bookings, so the branch can call those customers to move.
-- **Removing (admin only):** after a confirmation; the day can be booked again at once.
-- **Staff** see the list read-only; the database refuses a staff change as well.
-- **When changes appear:** at once (cache tag `branches`): the booking form shows "Closed" for that day and Contact shows the next closed day.
+- **`/admin/holidays`:** a month calendar of both branches (Previous / Next month, Today; weeks start on Monday). A closed day has a gold "Closed" mark, a part day a gold-outlined mark with its hours, each with the branch ("Both" when both match). On phones the marks become dots. Each day is a button whose label says what happens that day. Tapping a day opens its panel: each branch's hours that day, the holidays that fall on it (Edit, Remove), **Add a holiday on this day**, and, for a day changed by a repeating holiday, **Open <branch> as usual on this date**.
+- **The form (admin only), add or edit:** date (the first date for a repeat), branch or both; **Closed all day / Open part of the day** (opens and closes times: the working hours that day) / **Open as usual** (one date only); **Repeats** as checkboxes, **Every week / Every month / Every year**, only one at a time (none ticked = that date only). Every month offers **On the 14th** or **On the 2nd Sunday** (from the 29th on: "last Sunday"), worked out from the date. **Until** (optional) stops a repeat. A note of up to 60 characters, shown on Contact. A live summary gives the sentence and the next three dates.
+- **Rules** (`src/lib/holiday-rules.ts`, shared by the booking checks, the branch cards and the calendar): the 31st skips shorter months, 29 Feb repeats only in leap years. On one day, one-off entries beat repeating ones; closed all day beats part-day hours; several part days leave only their overlap; part-day hours stay inside the branch's normal hours.
+- **Validation:** a one-off date must be today or later (a repeat may start earlier, so a running one can be edited). The same date and repeat can't be added twice for a branch, or for both branches when one branch has it.
+- **Bookings affected:** after a save, the page counts bookings in the next 30 days that now fall on a closed day or outside the part-day hours, with a link to the first such day in Bookings, so the branch can call those customers to move.
+- **Lists:** Repeating holidays, Coming up (one date only), and Past holidays folded away. Each row has Edit and Remove (after a confirmation; removing a repeating holiday stops it on every date).
+- **Staff** see the calendar, day panel and lists read-only; the database refuses a staff change as well.
+- **When changes appear:** at once (cache tag `branches`): the booking form shows "Closed", or offers times only inside the part-day hours, and Contact, About and Home show the next special day.
+- **Database:** `branch_closures` has `repeat` (`none`, `weekly`, `monthly_date`, `monthly_weekday`, `yearly`), `until`, `kind` (`closed`, `hours`, `open`) and `opens` / `closes`, with check constraints (migration `0001`).
 - **Real days:** still a question for the client (Q91, `docs/open-questions.md`); the seed's Diwali day is `DUMMY` D3.
 
 ## 15. Build notes: Staff accounts (2026-10-25; not mocked up)

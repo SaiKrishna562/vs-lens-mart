@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { nowInIndia } from "./booking-rules";
 import { withRole } from "./db";
 import { branchesQuery, closuresQuery, menuQuery } from "./queries/site";
 
@@ -28,5 +29,6 @@ export async function getClosures() {
   "use cache";
   cacheTag("branches");
   cacheLife("hours");
-  return withRole("public", (tx) => closuresQuery(tx));
+  // "Today" is worked out here, inside the cache, so pre-rendered pages can use it
+  return { today: nowInIndia().day, entries: await withRole("public", (tx) => closuresQuery(tx)) };
 }
