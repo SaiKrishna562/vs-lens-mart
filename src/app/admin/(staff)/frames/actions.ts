@@ -178,3 +178,48 @@ export async function suggestCode(prefix: string): Promise<string> {
       .from(frames).where(ilike(frames.code, `${p}-%`)), staff.id);
   return `${p}-${(r?.max ?? 1000) + 1}`;
 }
+
+/* ---------- Brands (the Brands panel on the Frames and Sunglasses lists) ----------
+   Frames and sunglasses share one brand list; lens brands are separate.
+   Staff and admin add; only the admin deletes (the database refuses staff
+   too), and never a brand a frame still uses. */
+export type BrandResult = { ok: true; message: string } | { ok: false; error: string };
+const brandName = (s: string) => s.trim().replace(/\s+/g, " ");
+
+export async function addBrand(raw: string): Promise<BrandResult> {
+  const staff = await requireStaff();
+  const name = brandName(String(raw ?? ""));
+  if (name.length < 2 || name.length > 40) return { ok: false, error: "Brand names are 2 to 40 characters." };
+  const result = await withRole(staff.role, async (tx): Promise<BrandResult> => {
+    const [hit] = await tx.select({ name: brands.name, forLenses: brands.forLenses }).from(brands).where(ilike(brands.name, name));
+    if (hit) return { ok: false, error: hit.forLenses ? `"${hit.name}" is already a lens brand.` : `"${hit.name}" is already in the list.` };
+    await tx.insert(brands).values({ name, createdBy: staff.id, updatedBy: staff.id });
+    return { ok: true, message: `Added "${name}". It's now in the brand list when adding a frame.` };
+  }, staff.id);
+  if (result.ok) revalidatePath("/admin", "layout");
+  return result;
+}
+
+export async function deleteBrand(brandId: string): Promise<BrandResult> {
+  const staff = await requireStaff();
+  if (staff.role !== "admin") return { ok: false, error: "Only an admin can delete a brand." };
+  if (!/^[0-9a-f-]{36}$/i.test(String(brandId))) return { ok: false, error: "That brand couldn't be found. Reload the page." };
+  let result: BrandResult;
+  try {
+    result = await withRole(staff.role, async (tx): Promise<BrandResult> => {
+      const [b] = await tx.select({ name: brands.name, forLenses: brands.forLenses }).from(brands).where(eq(brands.id, brandId));
+      if (!b || b.forLenses) return { ok: false, error: "That brand couldn't be found. Reload the page." };
+      const [used] = await tx.select({ n: sql<number>`count(*)::int` }).from(frames).where(eq(frames.brandId, brandId));
+      if (used.n > 0) return { ok: false, error: `"${b.name}" is used by ${used.n} frame${used.n === 1 ? "" : "s"}. Change or delete those first.` };
+      await tx.delete(brands).where(and(eq(brands.id, brandId), eq(brands.forLenses, false)));
+      return { ok: true, message: `Deleted "${b.name}".` };
+    }, staff.id);
+  } catch (e) {
+    // A frame took the brand at the same moment: the database's link check stops the delete
+    const code = (e as { cause?: { code?: string }; code?: string }).cause?.code ?? (e as { code?: string }).code;
+    if (code === "23503") return { ok: false, error: "That brand is now used by a frame. Change or delete that frame first." };
+    throw e;
+  }
+  if (result.ok) { updateTag("catalogue"); revalidatePath("/admin", "layout"); }
+  return result;
+}

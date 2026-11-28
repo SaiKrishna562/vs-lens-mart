@@ -113,6 +113,50 @@ test("featured frames: the admin ticks a frame for the home page; staff can't", 
   }
 });
 
+test("brands: staff add a brand; only the admin deletes, and never one a frame uses", async ({ page, browser }) => {
+  const name = `E2E Panel Brand ${Math.floor(Math.random() * 1e6)}`;
+  const c = await connect("owner");
+  await c.query("select set_config('app.role', 'admin', false)");
+  try {
+    // Staff: add, but no Delete buttons, and the database deletes nothing for them
+    const staffPage = await (await browser.newContext()).newPage();
+    await signInUI(staffPage, "staff");
+    await staffPage.goto("/admin/sunglasses");
+    await staffPage.waitForFunction(() => { const el = document.querySelector("#brand-new"); return !!el && Object.keys(el).some((k) => k.startsWith("__react")); });
+    await staffPage.locator(".brands-panel summary").click();
+    await staffPage.getByLabel("New brand").fill(name);
+    await staffPage.getByRole("button", { name: "Add brand" }).click();
+    await expect(staffPage.locator(".brands-panel__said")).toContainText(`Added "${name}"`);
+    await expect(staffPage.locator(".brands-panel__list li", { hasText: name })).toContainText("Not used yet");
+    await expect(staffPage.locator(".brands-panel").getByRole("button", { name: /^Delete/ })).toHaveCount(0);
+    await staffPage.getByLabel("New brand").fill(name.toLowerCase());
+    await staffPage.getByRole("button", { name: "Add brand" }).click();
+    await expect(staffPage.locator(".brands-panel__said")).toContainText("is already in the list");
+    const app = await connect("app");
+    await app.query("select set_config('app.role', 'staff', false)");
+    expect((await app.query("delete from brands where name = $1", [name])).rowCount, "row-level security: staff delete nothing").toBe(0);
+    await app.end();
+
+    // Admin: the brand in use can't be deleted; the new one can, after a second click
+    await signInUI(page, "admin");
+    await page.goto("/admin/frames");
+    await page.waitForFunction(() => { const el = document.querySelector("#brand-new"); return !!el && Object.keys(el).some((k) => k.startsWith("__react")); });
+    await page.locator(".brands-panel summary").click();
+    const used = page.locator(".brands-panel__list li", { hasText: /E2E Shell Brand/ });
+    await expect(used.getByRole("button", { name: /^Delete/ })).toBeDisabled();
+    await expect(used).toContainText("1 frame");
+    const row = page.locator(".brands-panel__list li", { hasText: name });
+    await row.getByRole("button", { name: `Delete ${name}` }).click();
+    await row.getByRole("button", { name: `Delete ${name}` }).click(); // the confirming button
+    await expect(page.locator(".brands-panel__said")).toContainText(`Deleted "${name}"`);
+    await expect(row).toHaveCount(0);
+    expect((await c.query("select count(*)::int n from brands where name = $1", [name])).rows[0].n).toBe(0);
+  } finally {
+    await c.query("delete from brands where name like 'E2E Panel Brand%'");
+    await c.end();
+  }
+});
+
 test("frames list: search finds a frame, and Sold out saves to the database", async ({ page }) => {
   await signInUI(page, "staff");
   await page.goto(`/admin/frames?q=${fixture.code}`);

@@ -114,6 +114,7 @@ Sunglasses use the same form with `category = sunglasses` (and the lens type and
 | | Status | Shown, not edited by staff | Draft · Waiting for approval · Approved · Sent back (with the admin's note) |
 
 - **Brands and colours** come from small lookup tables, so filters stay consistent ("Ray-Ban", not "rayban"). Staff can add a new one; it's saved with the frame.
+- **Brands panel** (2026-11-29, developer request): on the Frames and Sunglasses lists, a folded "Brands (N)" panel lists the frame and sunglasses brands (one shared list; lens brands are separate) with how many frames and pairs of sunglasses use each. Anyone signed in can add a brand (2–40 characters; a name already in the list, whatever its capitals, is refused). Only the admin can delete one, after a second click, and only when no frame uses it (the button is greyed out otherwise); the database refuses staff deletes too.
 - **No stock counts, cost price, supplier or barcode:** they belong to the store management system.
 
 ### 6.2 Photos

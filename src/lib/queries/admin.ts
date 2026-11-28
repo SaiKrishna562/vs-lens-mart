@@ -141,6 +141,18 @@ export async function lensById(tx: Tx, id: string) {
   return row;
 }
 
+/** Frame and sunglasses brands (not lens brands) for the Brands panel, with how many frames and sunglasses use each. */
+export function frameBrandsAdmin(tx: Tx) {
+  // A join with grouped counts (a correlated subquery here lost its table names and counted nothing)
+  return tx.select({
+    id: brands.id, name: brands.name,
+    frames: sql<number>`count(${frames.id}) filter (where ${frames.category} <> 'sunglasses')::int`,
+    sunglasses: sql<number>`count(${frames.id}) filter (where ${frames.category} = 'sunglasses')::int`,
+  }).from(brands).leftJoin(frames, eq(frames.brandId, brands.id))
+    .where(eq(brands.forLenses, false)).groupBy(brands.id, brands.name).orderBy(asc(brands.name));
+}
+export type FrameBrandRow = Awaited<ReturnType<typeof frameBrandsAdmin>>[number];
+
 /** Lens brands for the form's list. */
 export async function lensBrandNames(tx: Tx) {
   return (await tx.select({ name: brands.name }).from(brands).where(eq(brands.forLenses, true)).orderBy(asc(brands.name))).map((b) => b.name);
