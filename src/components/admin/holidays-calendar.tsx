@@ -101,6 +101,9 @@ export function HolidaysCalendar({ entries, branches, admin, today }: { entries:
 
   const move = (n: number) => setView((v) => { const m = v.m + n; return { y: v.y + Math.floor((m - 1) / 12), m: ((m - 1 + 120) % 12) + 1 }; });
   const weeks = monthGrid(view.y, view.m);
+  // Years in the picker: 2 back to 10 ahead, plus whatever year is on show (the arrows can go further)
+  const thisYear = Number(today.slice(0, 4));
+  const years = [...new Set([...Array.from({ length: 13 }, (_, i) => thisYear - 2 + i), view.y])].sort((a, b) => a - b);
   const onDay = entries.filter((e) => occursOn(e, selected));
   const repeating = entries.filter((e) => e.repeat !== "none" && (!e.until || e.until >= today));
   const upcoming = entries.filter((e) => e.repeat === "none" && e.day >= today);
@@ -151,8 +154,15 @@ export function HolidaysCalendar({ entries, branches, admin, today }: { entries:
             <h2 id="cal-title" aria-live="polite"><AdminIcon name="cal" />{MONTH_NAMES[view.m - 1]} {view.y}</h2>
             <div className="hol-cal__nav">
               <button className="btn btn--outline-dark btn--sm" type="button" onClick={() => move(-1)} aria-label="Previous month">‹</button>
-              <button className="btn btn--outline-dark btn--sm" type="button" onClick={() => { setView({ y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) }); setSelected(today); }}>Today</button>
+              {/* Jump straight to any month and year */}
+              <select className="adm-select hol-cal__pick" aria-label="Month" value={view.m} onChange={(e) => setView((v) => ({ ...v, m: Number(e.target.value) }))}>
+                {MONTH_NAMES.map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
+              </select>
+              <select className="adm-select hol-cal__pick" aria-label="Year" value={view.y} onChange={(e) => setView((v) => ({ ...v, y: Number(e.target.value) }))}>
+                {years.map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
               <button className="btn btn--outline-dark btn--sm" type="button" onClick={() => move(1)} aria-label="Next month">›</button>
+              <button className="btn btn--outline-dark btn--sm" type="button" onClick={() => { setView({ y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) }); setSelected(today); }}>Today</button>
             </div>
           </div>
           <div className="apanel__body">

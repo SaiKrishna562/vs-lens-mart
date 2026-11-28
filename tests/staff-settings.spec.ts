@@ -96,6 +96,16 @@ test("holidays: staff see the calendar read-only, and the database refuses a sta
   await page.goto("/admin/holidays");
   await expect(page.getByText("Only an admin can add, change or remove holidays.")).toBeVisible();
   await expect(page.getByRole("group", { name: /^[A-Z][a-z]+ \d{4}$/ }), "the calendar").toBeVisible();
+  // Any month and year can be picked straight away
+  await ready(page, ".hol-day");
+  const nextYear = Number(nowInIndia().day.slice(0, 4)) + 1;
+  await page.getByLabel("Year", { exact: true }).selectOption(String(nextYear));
+  await page.getByLabel("Month", { exact: true }).selectOption({ label: "March" });
+  await expect(page.locator("#cal-title")).toHaveText(`March ${nextYear}`);
+  await expect(page.getByRole("button", { name: new RegExp(`^\\w{3} 15 Mar ${nextYear}:`) })).toBeVisible();
+  await page.getByRole("button", { name: "Next month" }).click();
+  await expect(page.locator("#cal-title")).toHaveText(`April ${nextYear}`);
+  await expect(page.getByLabel("Month", { exact: true })).toHaveValue("4");
   await expect(page.getByRole("button", { name: /^Add a holiday/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^(Remove|Edit) / })).toHaveCount(0);
   const c = await connect("app");

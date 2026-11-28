@@ -288,8 +288,9 @@
    with their words, so colour is never the only signal. Phones keep the 7
    columns and shorten the marks to dots; the day panel has the details. */
 .hol-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; margin-top: var(--s-4); }
-.hol-cal__nav { display: flex; gap: var(--s-2); }
+.hol-cal__nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
 .hol-cal__nav .btn { min-width: 44px; }
+.hol-cal__pick { min-height: 36px; padding: 0 var(--s-2); }
 .hol-cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .hol-cal__wd { text-align: center; font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); padding-bottom: var(--s-1); }
 .hol-day {
@@ -325,6 +326,8 @@
   .hol-layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 599px) {
+  /* Month and year on the first row, the arrows and Today together below */
+  .hol-cal__pick { order: -1; flex: 1 1 40%; }
   .hol-cal .apanel__body { padding-left: var(--s-2); padding-right: var(--s-2); }
   .hol-cal__grid { gap: 2px; }
   .hol-day { min-height: 3.25rem; padding: 4px; align-items: center; }

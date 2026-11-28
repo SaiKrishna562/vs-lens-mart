@@ -4,6 +4,11 @@ All notable changes to the VS Lens Mart website project documentation and plan a
 
 New entries go at the top, newest first. Each entry starts with a heading `## YYYY-MM-DD · Phase/Sprint · Area`, followed by **Changed**, **Why** and **Files** lines (see `CLAUDE.md`). The v1.0 and v1.1 entries further down are older, plan-version entries.
 
+## 2026-11-29 · Phase 5 · Branch holidays: pick any month and year
+- **Changed:** the holidays calendar has Month and Year dropdowns beside the arrows, so any month can be reached straight away (years from 2 back to 10 ahead; the arrows go further). On phones the dropdowns sit on their own row, with the arrows and Today below. The staff holidays test now picks a year and month and checks the calendar follows.
+- **Why:** developer request: the year couldn't be changed except by stepping month by month.
+- **Files:** `src/components/admin/holidays-calendar.tsx`, `src/styles/admin.css`, `tests/staff-settings.spec.ts`, `docs/changelog.md`
+
 ## 2026-11-29 · Phase 5 · Footer: Admin / staff login link
 - **Changed:** added "Admin / staff login" as the last footer quick link, to `/admin/login` (one sign-in page for admin and staff). The layout test checks it.
 - **Why:** developer request: an easy way for the admin and staff to reach the sign-in page from the website.
