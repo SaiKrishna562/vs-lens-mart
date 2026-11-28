@@ -4,6 +4,11 @@ All notable changes to the VS Lens Mart website project documentation and plan a
 
 New entries go at the top, newest first. Each entry starts with a heading `## YYYY-MM-DD · Phase/Sprint · Area`, followed by **Changed**, **Why** and **Files** lines (see `CLAUDE.md`). The v1.0 and v1.1 entries further down are older, plan-version entries.
 
+## 2026-11-28 · Phase 5 · Staff area: filters apply on their own
+- **Changed:** the filters on the Frames, Sunglasses, Lenses and Bookings lists apply by themselves: a dropdown or date as soon as it changes, the search box 0.4 s after typing stops. The "Show" button is replaced by "Clear filters", which resets every field (Bookings: back to today and the default branch) and applies that. A new client component `FilterForm` / `ClearFilters` does this for all three lists. It's still a GET form, so the filters stay in the address and Enter works without the script. Added an `x` admin icon and a test.
+- **Why:** developer request: no extra click to apply filters, and a quick way to clear them.
+- **Files:** `src/components/admin/filter-form.tsx` (new), `src/components/admin/frames-list.tsx`, `src/components/admin/lenses-list.tsx`, `src/components/admin/customer-lists.tsx`, `src/components/admin/admin-icons.tsx`, `tests/admin-shell.spec.ts`, `docs/requirements/Requirements_Admin.md`, `docs/changelog.md`
+
 ## 2026-11-28 · Phase 5 · Staff area: no branch switcher or Add frame in the sidebar
 - **Changed:** removed the sidebar's "Add frame" button and its branch box (the admin's "Working on branch" switcher, staff's "Your branch" and the address). An admin now works on both branches: the dashboard says "Admin · Both branches" and shows both branch cards, and today's bookings and `/admin/bookings` start on "Both branches" (their branch filters stay). Staff keep their home branch, shown in the top bar. Removed the `setWorkingBranch` action and the `vslm-admin-branch` cookie; `workingBranch()` now returns the home branch, still used as the default on forms. Add frame stays in the dashboard's quick actions and as the floating button on phones and tablets. Tests updated: the switcher test is replaced by one that checks the sidebar and the both-branches defaults.
 - **Why:** developer decision: the admin manages both branches, so choosing one first wasn't needed.

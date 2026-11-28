@@ -147,7 +147,7 @@ Sunglasses use the same form with `category = sunglasses` (and the lens type and
 
 | Page | What staff do | Notes |
 |---|---|---|
-| Frames / Sunglasses list | Search by code, brand or model; filter by status, availability, branch; one-tap Sold out / In stock; open to edit | Drafts and "Sent back" at the top for their owner |
+| Frames / Sunglasses list | Search by code, brand or model; filter by status, availability, branch (filters apply as soon as they change, the search a moment after typing; "Clear filters" resets them, no Show button, 2026-11-28); one-tap Sold out / In stock; open to edit | Drafts and "Sent back" at the top for their owner |
 | Lenses | Add / edit / hide lenses (`Requirements_Lenses.md` section 2) | No approval step |
 | Eye camps | See 7.2 | Mocked up (`admin-camps.html`) |
 | Gallery | Upload photos with tag, caption, branch, month (`Requirements_Gallery.md` section 2) | "Shows people" requires the consent tick; Customers tag blocked until Q146 is confirmed |
@@ -222,7 +222,7 @@ Done when:
 
 ## 12. Build notes: Bookings and Enquiries (sprint 5.4 part C, 2026-10-24; not mocked up)
 
-- **`/admin/bookings`:** one day at a time (default today, India time) with Previous / Next day, branch (default the working branch; "Both" available) and status filters, in the address.
+- **`/admin/bookings`:** one day at a time (default today, India time) with Previous / Next day, branch (default: both for an admin, the home branch for staff) and status filters, in the address. They apply on their own; "Clear filters" goes back to today and the default branch.
   - Each row: time, name, branch, phone, reference, "for someone else", note and address, Call / WhatsApp the customer, and the status (Booked / Attended / No-show / Cancelled).
 - **`/admin/enquiries`:** New / Replied / Closed, newest first.
   - Each row: when, name, topic (and frame code), branch, phone, preferred reply, the message and address, Call / WhatsApp, and the status.

@@ -13,6 +13,7 @@ import { purgeExpired } from "@/lib/retention";
 import { requireStaff } from "@/lib/session";
 import { branches as branchSeed } from "@/lib/site-config";
 import { AdminIcon } from "./admin-icons";
+import { ClearFilters, FilterForm } from "./filter-form";
 import { RowControls } from "./row-controls";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -36,8 +37,8 @@ export async function BookingsList({ searchParams }: { searchParams: SP }) {
   const day = isDay(one(sp, "day") ?? "") ? one(sp, "day")! : today;
   const branchParam = one(sp, "branch");
   // No choice yet: an admin sees both branches, staff their own
-  const branch = branchParam === "both" ? "" : branchParam && BRANCH_NAME[branchParam] ? branchParam
-    : staff.role === "admin" ? "" : await workingBranch(staff);
+  const home = staff.role === "admin" ? "" : await workingBranch(staff);
+  const branch = branchParam === "both" ? "" : branchParam && BRANCH_NAME[branchParam] ? branchParam : home;
   const status = one(sp, "status") ?? "";
   const rows = await withRole(staff.role, async (tx) => {
     await purgeExpired(tx);
@@ -52,14 +53,14 @@ export async function BookingsList({ searchParams }: { searchParams: SP }) {
         <h1>Bookings</h1>
         <p>{rows.length} booking{rows.length === 1 ? "" : "s"} on {day === today ? "today, " : ""}{dayLabel(day)}{branch ? ` at ${BRANCH_NAME[branch]}` : ", both branches"}. Call or WhatsApp to confirm or move a booking.</p>
       </header>
-      <form className="adm-tools" action="/admin/bookings" aria-label="Choose bookings">
+      <FilterForm action="/admin/bookings" aria-label="Choose bookings">
         <div className="ffield" style={{ marginBottom: 0 }}>
           <label htmlFor="day">Day</label>
-          <input id="day" name="day" type="date" defaultValue={day} />
+          <input id="day" name="day" type="date" defaultValue={day} data-clear={today} />
         </div>
         <div className="ffield" style={{ marginBottom: 0 }}>
           <label htmlFor="branch">Branch</label>
-          <select id="branch" name="branch" defaultValue={branch || "both"}>
+          <select id="branch" name="branch" defaultValue={branch || "both"} data-clear={home || "both"}>
             <option value="both">Both</option>
             {branchSeed.map((b) => <option key={b.slug} value={b.slug}>{b.name}</option>)}
           </select>
@@ -71,10 +72,10 @@ export async function BookingsList({ searchParams }: { searchParams: SP }) {
             {BOOKING_STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </div>
-        <button className="btn btn--outline-dark" type="submit"><AdminIcon name="search" className="icon icon--sm" />Show</button>
+        <ClearFilters href="/admin/bookings" />
         <Link className="btn btn--outline-dark" href={link(addDays(day, -1))}>Previous day</Link>
         <Link className="btn btn--outline-dark" href={link(addDays(day, 1))}>Next day</Link>
-      </form>
+      </FilterForm>
       <section className="apanel" aria-label="Bookings list">
         <div className="apanel__body">
           <div className="bk-list">

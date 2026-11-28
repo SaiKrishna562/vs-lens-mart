@@ -1,13 +1,14 @@
 /* Staff frames / sunglasses list (Requirements_Admin.md section 7): search by
    code, brand or model; filter by status, availability and branch; the
    viewer's own drafts and sent-back frames first; one-tap Sold out; each row
-   opens the frame form. Filters are a plain GET form, so they live in the URL. */
+   opens the frame form. Filters apply on their own and live in the URL (filter-form.tsx). */
 import Link from "next/link";
 import { withRole } from "@/lib/db";
 import { framesList, type Kind, type ListFilters } from "@/lib/queries/admin";
 import { requireStaff } from "@/lib/session";
 import { staffNames } from "@/lib/staff-directory";
 import { AdminIcon } from "./admin-icons";
+import { ClearFilters, FilterForm } from "./filter-form";
 import { SoldOutToggle } from "./sold-out-toggle";
 
 const STATUS: Record<string, [string, string]> = {
@@ -36,7 +37,7 @@ export async function FramesList({ kind, searchParams }: { kind: Kind; searchPar
         <p>{rows.length} {noun}{f.q || f.status || f.avail || f.branch || f.mine ? " match these filters" : ""}. Tap Sold out to change it on the site straight away.</p>
       </header>
 
-      <form className="adm-tools" action={base} role="search" aria-label={`Find ${noun}`}>
+      <FilterForm action={base} role="search" aria-label={`Find ${noun}`}>
         <div className="ffield" style={{ marginBottom: 0, flex: "1 1 16rem" }}>
           <label htmlFor="q">Search code, brand or model</label>
           <input id="q" name="q" type="text" defaultValue={f.q} placeholder={kind === "sunglasses" ? "e.g. SG-2017 or Ray-Ban" : "e.g. VSF-1024 or Titan"} />
@@ -60,9 +61,9 @@ export async function FramesList({ kind, searchParams }: { kind: Kind; searchPar
             <option value="">Both</option><option value="indresham">Indresham</option><option value="patelguda">Patelguda</option>
           </select>
         </div>
-        <button className="btn btn--outline-dark" type="submit"><AdminIcon name="search" className="icon icon--sm" />Show</button>
+        <ClearFilters href={base} />
         <Link className="btn btn--primary" href={`${base}/new`}><AdminIcon name="plus" className="icon icon--sm" />Add {kind === "sunglasses" ? "sunglasses" : "frame"}</Link>
-      </form>
+      </FilterForm>
 
       <section className="apanel" aria-label={`${noun} list`}>
         <div className="apanel__body">

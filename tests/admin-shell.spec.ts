@@ -93,6 +93,31 @@ test("frames list: search finds a frame, and Sold out saves to the database", as
   await c.end();
 });
 
+test("list filters apply on their own, and Clear filters resets them (no Show button)", async ({ page }) => {
+  await signInUI(page, "staff");
+  await page.goto("/admin/frames");
+  const form = page.getByRole("search", { name: "Find frames" });
+  // Wait until React has attached to the form, so the change events are heard
+  await page.waitForFunction(() => {
+    const el = document.querySelector("form.adm-tools");
+    return !!el && Object.keys(el).some((k) => k.startsWith("__react"));
+  });
+  await expect(form.getByRole("button", { name: "Show" })).toHaveCount(0);
+
+  await form.getByLabel("Status").selectOption("approved");
+  await expect(page).toHaveURL(/\/admin\/frames\?status=approved$/);
+  await form.getByLabel("Search code, brand or model").fill(fixture.code);
+  await expect(page).toHaveURL(new RegExp(`status=approved&q=${fixture.code}$|q=${fixture.code}&status=approved$`));
+  await expect(page.locator(".dq-row")).toHaveCount(1);
+  await expect(page.locator(".adm-head p")).toContainText("1 frames match these filters");
+
+  await form.getByRole("link", { name: "Clear filters" }).click();
+  await expect(page).toHaveURL(/\/admin\/frames$/);
+  await expect(form.getByLabel("Status")).toHaveValue("");
+  await expect(form.getByLabel("Search code, brand or model")).toHaveValue("");
+  await expect(page.locator(".adm-head p")).not.toContainText("match these filters");
+});
+
 test("unknown staff pages show not found", async ({ page }) => {
   await signInUI(page, "staff");
   // The staff shell streams in after the sign-in check, so the status line is already
