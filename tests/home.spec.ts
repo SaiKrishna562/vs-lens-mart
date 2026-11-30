@@ -3,6 +3,7 @@
    tests hold whatever is stored (they need the seed data: frames, camps,
    reviews). Sections with nothing to show are left out by the page; the live
    data can't be emptied mid-run, so that branch is covered by the code only. */
+import { FEATURED_MAX } from "../src/lib/featured";
 import { expect, test, type Page } from "@playwright/test";
 import { drizzle } from "drizzle-orm/node-postgres";
 import * as schema from "../src/db/schema";
@@ -64,7 +65,7 @@ test("hero: three lines with the years worked out from 1999, exactly two buttons
   await expect(page.locator(".cat__img")).toHaveCount(4);
   expect(await page.locator(".hero").getAttribute("style"), "blurred backdrop photo").toContain("/photos/hero/");
   await expect(page.locator("main h2")).toHaveText([
-    "Welcome to the Optical Family", "Find your frame", "Featured frames", "Every lens, checked by experts",
+    "Welcome to the Optical Family", "Find your frame", "Premium frames", "Every lens, checked by experts",
     "Eye camps", "What our customers say", "Our branches", "Book your eye test",
   ]);
   expect(await noScroll(page), "sideways scroll").toBe(0);
@@ -84,11 +85,12 @@ test("quick cards: WhatsApp asks which branch; Visit a store goes to the branche
   await expect(page.locator(".trust__list")).toContainText(`${branches.length} branches: ${branches.map((b) => b.name).join(" & ")}`);
 });
 
-test("featured frames: the admin's picks (or the 8 newest when none are picked), linked; Enquire names the frame; the heart survives a reload", async ({ page }) => {
+test("premium frames: the admin's picks (or the 8 newest when none are picked), at most 8, linked; Enquire names the frame; the heart survives a reload", async ({ page }) => {
   const { frames } = await db();
   test.skip(!frames.length, "needs live frames (npm run db:seed)");
   const picked = frames.filter((f) => f.featured);
-  const expected = picked.length ? picked.slice(0, 12) : frames.slice(0, 8);
+  const expected = picked.length ? picked.slice(0, FEATURED_MAX) : frames.slice(0, FEATURED_MAX);
+  expect(expected.length).toBeLessThanOrEqual(8);
   await open(page);
   const row = page.locator("#frames-row");
   await expect(row.locator(".fcard__name")).toHaveText(expected.map((f) => f.model));

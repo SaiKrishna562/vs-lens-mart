@@ -4,6 +4,27 @@ All notable changes to the VS Lens Mart website project documentation and plan a
 
 New entries go at the top, newest first. Each entry starts with a heading `## YYYY-MM-DD · Phase/Sprint · Area`, followed by **Changed**, **Why** and **Files** lines (see `CLAUDE.md`). The v1.0 and v1.1 entries further down are older, plan-version entries.
 
+## 2026-11-30 · Admin and Home · Advanced settings page; Our story photo
+
+- **Changed:**
+  - **Advanced settings** (`/admin/advanced`, new): a fourth link under Settings in the staff sidebar (admin only), holding the frame and sunglasses brand list (add a brand, delete one no frame uses), open on the page. The folded Brands panel is gone from the Frames and Sunglasses lists. Staff who open the page see "Only an admin can change advanced settings."; they can still add a new brand while adding a frame.
+  - **Our story on the home page:** the icon placeholder is replaced by the Eye care menu's "Our branches" photo (`our-branches.png`) until the client sends their own.
+- **Why:** developer requests (2026-11-30).
+- **Tests:** the brands test now runs on Advanced settings: staff see no link and no panel (on the page or the lists), the database still refuses their deletes; the admin's panel is open, refuses a duplicate, can't delete a brand in use, and deletes a new one.
+- **Files:** `src/app/admin/(staff)/advanced/page.tsx` (new), `src/components/admin/advanced-settings.tsx` (new), `src/components/admin/brands-panel.tsx`, `src/components/admin/frames-list.tsx`, `src/components/admin/admin-shell.tsx`, `src/app/(site)/page.tsx`, `src/styles/pages.css`, `tests/admin-shell.spec.ts`, `docs/requirements/Requirements_Admin.md`, `docs/requirements/Requirements_HomePage.md`, `docs/changelog.md`
+
+## 2026-11-30 · Home · Premium frames (8 at most) and the eye camps layout
+
+- **Changed:**
+  - **Premium frames:** the home page section "Featured frames" is now "Premium frames", and shows at most 8 frames (was 12). The limit is one shared number, `FEATURED_MAX` in `src/lib/featured.ts`.
+  - **8-frame limit for the admin:** the "On home page" checkbox on `/admin/frames` refuses a 9th live pick (eyeglasses and computer glasses together; sunglasses counted apart) and says "8 frames are already on the home page. Untick one first." The server action checks it, not just the checkbox. Note: this computer already had 12 picks from before the limit; the home page shows the newest 8, and the admin has to untick 4 before adding another.
+  - **Eye camps on the home page:** the Next camp card now stretches to the height of the four past camps on wide screens (no gap below it), and also shows the place and what's offered, with a gold Details button at the bottom.
+- **Why:** developer requests (2026-11-30). The camps gap: with four past camps the right side was two rows of photos, and the short Next camp card left an empty block. The past-camp tiles were empty because no camp has photos yet (all seven camps are DUMMY C19 samples with 0 photos); a camp's first uploaded photo becomes its tile.
+- **Checked:** 1440 px (Next camp card and past camps both 559 px tall), 1024 px and 360 px (stacked, no sideways scroll), dark mode.
+- **Tests:** `home.spec.ts` expects "Premium frames" and at most 8; `admin-shell.spec.ts` has a new test that a 9th pick is refused with the message (it puts 8 live frames on the home page, then restores this computer's picks exactly), and the existing pick test makes room first when picks are full.
+- **Found while testing:** Next.js 16.4.2 stops `next start` about every other time with "Your version of Next.js is affected by a known security vulnerability", recommending an upgrade; a retry starts it. Recorded for the developer to decide; nothing upgraded.
+- **Files:** `src/lib/featured.ts` (new), `src/app/(site)/page.tsx`, `src/app/admin/(staff)/actions.ts`, `src/components/admin/featured-toggle.tsx`, `src/styles/pages.css`, `src/styles/admin.css`, `tests/home.spec.ts`, `tests/admin-shell.spec.ts`, `docs/requirements/Requirements_HomePage.md`, `docs/changelog.md`
+
 ## 2026-11-29 · Phase 5 · Staff area: Brands panel on Frames and Sunglasses
 - **Changed:** the Frames and Sunglasses lists have a folded "Brands (N)" panel: one shared brand list with how many frames and pairs of sunglasses use each brand. Staff and admin can add a brand (2–40 characters; duplicates refused whatever their capitals, including lens brand names). Only the admin can delete, after a second click, and only a brand no frame uses (its button is greyed out otherwise; a frame taking the brand at the same moment is caught too). Lens brands are untouched. Test: staff add, see no Delete and the database deletes nothing for them; the admin can't delete a brand in use and deletes the new one.
 - **Why:** developer request: add new brands and delete existing ones, for frames and sunglasses, without going through the frame form.

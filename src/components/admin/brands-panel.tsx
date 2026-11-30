@@ -13,7 +13,7 @@ import { AdminIcon } from "./admin-icons";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-export function BrandsPanel({ brands, admin }: { brands: FrameBrandRow[]; admin: boolean }) {
+export function BrandsPanel({ brands, admin, open = false }: { brands: FrameBrandRow[]; admin: boolean; open?: boolean }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,7 +36,7 @@ export function BrandsPanel({ brands, admin }: { brands: FrameBrandRow[]; admin:
   }
 
   return (
-    <details className="apanel brands-panel">
+    <details className="apanel brands-panel" open={open}>
       <summary className="apanel__head"><h2><span>Brands ({brands.length})</span></h2></summary>
       <div className="apanel__body">
         <p className="brands-panel__intro">One list for frames and sunglasses. {admin ? "A brand can be deleted once no frame uses it." : "Only an admin can delete a brand."}</p>

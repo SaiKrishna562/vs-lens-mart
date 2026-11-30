@@ -742,3 +742,24 @@ main [id] { scroll-margin-top: calc(var(--utility-h) + var(--nav-h) + var(--s-4)
 @media (max-width: 767px) {
   .search-page .frames-row { grid-template-columns: repeat(2, 1fr); grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; scroll-snap-type: none; gap: var(--s-4) var(--s-3); padding-bottom: 0; }
 }
+
+/* ==========================================================================
+   Live additions: Home eye camps, Next camp as tall as the past camps
+   (developer request 2026-11-30). With four past camps the right side is two
+   rows of photos, which left a gap under the short Next camp card; the card now
+   stretches to the same height, shows the place and what's offered, and keeps
+   its button at the bottom. Stacked on phones as before.
+   ========================================================================== */
+.camps { align-items: stretch; }
+.camp-next { display: flex; flex-direction: column; gap: var(--s-3); }
+.camp-next__place { display: inline-flex; gap: var(--s-2); align-items: flex-start; }
+.camp-next__place .icon { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--gold); }
+.camp-next__offered { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: 0; margin: 0; list-style: none; }
+.camp-next__offered li { padding: 4px 12px; border-radius: var(--r-pill); border: 1px solid var(--brass); color: var(--cream); font-size: var(--fs-sm); }
+.camp-next .camp-next__cta { margin-top: auto; align-self: flex-start; color: var(--navy); }
+
+/* Live additions: Our story photo (2026-11-30): the Eye care menu's "Our branches"
+   photo in the welcome section, the placeholder's shape (4:5; 16:9 when stacked) */
+.welcome__img { position: relative; aspect-ratio: 4 / 5; border-radius: var(--r-md); overflow: hidden; }
+.welcome__img img { object-fit: cover; }
+@media (max-width: 1179px) { .welcome__img { aspect-ratio: 16 / 9; } }

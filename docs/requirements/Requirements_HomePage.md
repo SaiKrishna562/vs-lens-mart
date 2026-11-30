@@ -35,7 +35,7 @@ From top to bottom. **DB** means the section loads from the database, so it upda
 | 4 | Trust strip | Static | Q12 |
 | 5 | Welcome to the Optical Family | Static | Founder story pending |
 | 6 | Shop by category | Static | Plan |
-| 7 | Featured frames | **DB** | Q14 |
+| 7 | Premium frames | **DB** | Q14 |
 | 8 | Lenses and eye care | Static + **DB** (lens brands) | Q92 |
 | 9 | Eye camps | **DB** | Q16 |
 | 10 | Quote band | Static | Plan section 10 |
@@ -101,6 +101,7 @@ All four are confirmed by the client. Hours come from `site-config.ts`.
 ### 3.4 Welcome to the Optical Family
 
 - **Content:** heading "Welcome to the Optical Family"; 2–3 sentences of the family story; a founder photo; a link "Read our journey →" to `/about`.
+- **Photo for now** (developer request 2026-11-30): the Eye care menu's "Our branches" photo (`public/photos/naiv/our-branches.png`, AI-generated) until the client sends a photo of the shop or the founder. Without the file, the icon placeholder shows.
 - **Story:** `DUMMY` C1, with "[Founder name]". **TODO (client):** founder name, story and photo.
 - Don't name Dr. N. Venkateswarlu (from the prescription card) as the founder unless the client confirms it.
 
@@ -110,9 +111,11 @@ Four photo tiles: **Men · Women · Kids · Sunglasses**.
 - Men, Women and Kids link to `/frames?for=…`; Sunglasses links to `/sunglasses`.
 - **TODO (client):** product photos for each tile; photos with people need written consent. The mockup uses placeholders.
 
-### 3.6 Featured frames (DB)
+### 3.6 Premium frames (DB)
 
-- Shows the frames the **admin picks** (the "On home page" checkbox on `/admin/frames`, column `frames.is_featured`; developer request 2026-11-29), newest first, up to 12. While none are picked, it shows the **8 most recently approved** frames instead. Only live frames (`status = 'approved'`, `is_active = true`) ever appear; draft frames never do.
+The heading reads "Premium frames" (renamed from "Featured frames", developer request 2026-11-30).
+
+- Shows the frames the **admin picks** (the "On home page" checkbox on `/admin/frames`, column `frames.is_featured`; developer request 2026-11-29), newest first, **up to 8** (`FEATURED_MAX` in `src/lib/featured.ts`; was 12 until 2026-11-30). The admin can't tick a 9th live frame: the checkbox says "8 frames are already on the home page. Untick one first." While none are picked, it shows the **8 most recently approved** frames instead. Only live frames (`status = 'approved'`, `is_active = true`) ever appear; draft frames never do.
 - **Each card shows:**
   - the first photo
   - brand and model
@@ -142,8 +145,8 @@ Two halves:
 
 ### 3.8 Eye camps (DB)
 
-- **Next upcoming camp:** date, location, short description, and a "Details →" link to `/eye-camps/[slug]`.
-- **Past camps:** up to 4 photos with captions, and "All eye camps →".
+- **Next upcoming camp:** date, location, short description, what's offered (pills), and a gold "Details →" button to `/eye-camps/[slug]`. On wide screens the card is as tall as the past camps beside it, with the button at the bottom (developer request 2026-11-30: with four past camps it left a gap).
+- **Past camps:** up to 4 photos with captions, and "All eye camps →". Each photo is the camp's cover (its first photo, uploaded by staff on the camp's admin page); a camp with no photos shows the placeholder.
 - **Empty state:** if there's no upcoming camp, show only past camps. If there are none at all, hide the section.
 - Mockup: `DUMMY` C9 camps.
 
@@ -210,7 +213,7 @@ Done when:
    - "Since 1999" is visible.
    - The year count is calculated from 1999 (27 in 2026), never hard-coded. There's no try-on button.
 3. The quick cards open the WhatsApp branch picker and link to `/contact#branches`.
-4. **Featured frames:**
+4. **Premium frames:**
    - Only approved, active frames appear, newest first, at most 8.
    - Sold-out frames show "Sold out".
    - The heart saves to the device.
@@ -258,7 +261,7 @@ Done when:
   - **With the client's real photos:** move them to a real folder, list them in the page instead of `dummyHeroPhotos()`, and give each one alt text describing it (the dummy ones are decorative, `alt=""`).
 - **Nav on Home** (developer decision 2026-10-25): see-through navy with white text over the hero, more navy past it, as in the signed-off mockup. Other pages keep the white light-mode bar. Done in CSS with `body:has(.hero--home)`, so nothing flashes while loading.
 - **Database sections:**
-  - Featured frames: the admin's picks among live eyeglasses and computer glasses, up to 12, or the 8 newest when none are picked (`/sunglasses` has its own tile).
+  - Premium frames: the admin's picks among live eyeglasses and computer glasses, up to 8, or the 8 newest when none are picked (`/sunglasses` has its own tile).
   - Lens brands: up to 5, from the lenses staff add.
   - Eye camps: the next camp and up to 4 past ones, with their cover photo when one is uploaded.
   - Reviews: the first 3 testimonials, shown **without stars**, because the table has no rating and none is invented.

@@ -1,10 +1,11 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { appointments, enquiries, frames } from "@/db/schema";
 import { withRole } from "@/lib/db";
+import { FEATURED_MAX } from "@/lib/featured";
 import { requireStaff } from "@/lib/session";
 
 /* Staff-area actions for the shell, dashboard and frames list. Every one checks
@@ -29,19 +30,30 @@ export async function toggleSoldOut(frameId: string) {
   revalidatePath("/admin", "layout");
 }
 
-/** Admin only: show a frame in the home page's Featured frames, or take it off (the database refuses staff too). */
-export async function toggleFeatured(frameId: string) {
+/** Admin only: show a frame in the home page's Premium frames, or take it off (the database refuses staff too).
+    At most FEATURED_MAX live frames of a kind can be on the home page; a pick beyond that is refused. */
+export async function toggleFeatured(frameId: string): Promise<{ ok: true } | { ok: false; full?: true }> {
   const staff = await requireStaff();
-  if (staff.role !== "admin") return { ok: false as const };
+  if (staff.role !== "admin") return { ok: false };
   const fid = id.parse(frameId);
-  await withRole(staff.role, async (tx) => {
-    const [f] = await tx.select({ isFeatured: frames.isFeatured }).from(frames).where(eq(frames.id, fid));
-    if (!f) return;
+  const result = await withRole(staff.role, async (tx) => {
+    const [f] = await tx.select({ isFeatured: frames.isFeatured, category: frames.category }).from(frames).where(eq(frames.id, fid));
+    if (!f) return "missing" as const;
+    if (!f.isFeatured) {
+      // Count the picks of the same kind that the site shows (eyeglasses and computer glasses together; sunglasses apart)
+      const kind = f.category === "sunglasses" ? eq(frames.category, "sunglasses") : inArray(frames.category, ["eyeglasses", "computer_glasses"]);
+      const [{ n }] = await tx.select({ n: sql<number>`count(*)::int` }).from(frames)
+        .where(and(kind, eq(frames.isFeatured, true), eq(frames.status, "approved"), eq(frames.isActive, true), ne(frames.id, fid)));
+      if (n >= FEATURED_MAX) return "full" as const;
+    }
     await tx.update(frames).set({ isFeatured: !f.isFeatured, updatedBy: staff.id, updatedAt: new Date() }).where(eq(frames.id, fid));
+    return "done" as const;
   }, staff.id);
+  if (result === "full") return { ok: false, full: true };
+  if (result === "missing") return { ok: false };
   updateTag("catalogue");
   revalidatePath("/admin", "layout");
-  return { ok: true as const };
+  return { ok: true };
 }
 
 const bookingStatus = z.enum(["booked", "attended", "no_show", "cancelled"]);

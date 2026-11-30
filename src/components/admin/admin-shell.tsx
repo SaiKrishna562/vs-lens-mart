@@ -68,6 +68,7 @@ export function AdminShell({ user, branch, counts, children }: ShellProps) {
     { href: "/admin/branches", label: "Branches", icon: "pin" },
     { href: "/admin/staff", label: "Staff accounts", icon: "gear" },
     { href: "/admin/holidays", label: "Branch holidays", icon: "cal" },
+    { href: "/admin/advanced", label: "Advanced settings", icon: "grid" },
   ];
   const isCurrent = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`));
   const navLinks = (items: Item[]) => (

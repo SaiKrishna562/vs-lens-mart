@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BranchCard } from "@/components/contact/branch-card";
 import { BookDate } from "@/components/home/book-date";
 import { FeaturedFrames } from "@/components/home/featured-frames";
+import { FEATURED_MAX } from "@/lib/featured";
 import { HeroSlides } from "@/components/home/hero-slides";
 import { HomeNav } from "@/components/home/home-nav";
 import { QuoteBand } from "@/components/home/quote-band";
@@ -42,8 +43,6 @@ const categories = (): [string, string, IconName, string | null][] => [
    story is DUMMY (C1, C3), as on About. Category tiles use public/photos/naiv. Hours, branch names and numbers come from the database, and
    so do featured frames, lens brands, camps, reviews and branches: each of those
    sections is left out when it has nothing to show. */
-/** The most frames the Featured row shows (it scrolls inside itself). */
-const FEATURED_MAX = 12;
 
 export default async function HomePage() {
   const [branches, closures, frames, lenses, camps, reviews] = await Promise.all([
@@ -51,9 +50,11 @@ export default async function HomePage() {
   ]);
   // The admin's picks (/admin/frames, "On home page"), newest first; none picked yet: the 8 newest
   const picked = frames.filter((f) => f.featured);
-  const featured = picked.length ? picked.slice(0, FEATURED_MAX) : frames.slice(0, 8);
+  const featured = picked.length ? picked.slice(0, FEATURED_MAX) : frames.slice(0, FEATURED_MAX);
   const lensBrands = [...new Set(lenses.map((l) => l.brand))].slice(0, 5);
   const next = camps.upcoming[0];
+  // Our story: the Eye care menu's "Our branches" photo until the client's own shop photo arrives (2026-11-30)
+  const welcomePhoto = sitePhoto("naiv", "our-branches");
   const past = camps.past.slice(0, 4);
   const names = branches.map((b) => b.name);
   const hours = hoursLine(branches);
@@ -112,7 +113,9 @@ export default async function HomePage() {
 
       <section className="section section--white" aria-labelledby="welcome-title">
         <Reveal className="container welcome">
-          <div className="ph" aria-hidden="true"><Icon name="store" className="icon icon--lg" /></div>
+          {welcomePhoto
+            ? <div className="welcome__img"><Image src={welcomePhoto} alt="" fill sizes="(min-width: 1024px) 45vw, 100vw" /></div>
+            : <div className="ph" aria-hidden="true"><Icon name="store" className="icon icon--lg" /></div>}
           <div className="welcome__body">
             <p className="caps section__eyebrow">Our story</p>
             <h2 className="section__title" id="welcome-title">{site.tagline}</h2>
@@ -147,7 +150,7 @@ export default async function HomePage() {
             <div className="section__head">
               <div>
                 <p className="caps section__eyebrow">New in store</p>
-                <h2 className="section__title" id="featured-title">Featured frames</h2>
+                <h2 className="section__title" id="featured-title">Premium frames</h2>
                 <p className="section__lead">Premium frames at honest prices. Ask us on WhatsApp or try them on in store.</p>
               </div>
               <Link className="link-arrow" href="/frames">View all frames <Icon name="arrow" /></Link>
@@ -202,7 +205,13 @@ export default async function HomePage() {
                   <p className="camp-next__date"><Icon name="cal" /><span><time dateTime={next.day}>{longDate(next.day)}</time> · {timeRange(next.starts, next.ends)}</span></p>
                   <h3>{next.title}</h3>
                   <p>{next.description}</p>
-                  <Link className="link-arrow" href={`/eye-camps/${next.slug}`}>Details <Icon name="arrow" /></Link>
+                  <p className="camp-next__place"><Icon name="pin" /><span>{next.place}</span></p>
+                  {next.offered.length > 0 && (
+                    <ul className="camp-next__offered" aria-label="At this camp">
+                      {next.offered.map((o) => <li key={o}>{o}</li>)}
+                    </ul>
+                  )}
+                  <Link className="btn btn--primary camp-next__cta" href={`/eye-camps/${next.slug}`}>Details <Icon name="arrow" className="icon icon--sm" /></Link>
                 </article>
               )}
               {past.length > 0 && (

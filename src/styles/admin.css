@@ -363,3 +363,7 @@
 .brands-panel__name span { color: var(--text-muted); font-size: var(--fs-xs); }
 .brands-panel__ask { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); }
 .brands-panel .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Premium frames limit message beside the "On home page" checkbox (2026-11-30) */
+.feat-toggle__wrap { display: grid; gap: 4px; justify-items: end; }
+.feat-toggle__full { max-width: 14rem; font-size: var(--fs-xs); font-weight: 600; color: var(--heading); text-align: right; }

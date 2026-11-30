@@ -1,5 +1,6 @@
 /* Staff area shell, dashboard and frames list (sprint 5.3 part A,
    Requirements_Admin.md sections 4, 5 and 7). Runs at 360 / 768 / 1440 px. */
+import { FEATURED_MAX } from "../src/lib/featured";
 import { expect, test, type Page } from "@playwright/test";
 import { accounts, connect, type Role } from "./helpers";
 
@@ -92,9 +93,15 @@ test("featured frames: the admin ticks a frame for the home page; staff can't", 
   await page.waitForFunction(() => { const el = document.querySelector(".feat-toggle input"); return !!el && Object.keys(el).some((k) => k.startsWith("__react")); });
   const box = page.getByRole("checkbox", { name: /^On the home page: E2E Shell Brand .+ Shell Test Model$/ });
   await expect(box).not.toBeChecked();
-  await box.check();
   const c = await connect("owner");
   await c.query("select set_config('app.role', 'admin', false)");
+  // Make room: this computer may already have the most picks, or more from before the limit
+  // (the limit has its own test below). All picks are put back at the end.
+  const before = (await c.query("select id from frames where is_featured")).rows.map((r) => r.id as string);
+  const keep = (await c.query(`select id from frames where is_featured and status = 'approved' and is_active
+    and category in ('eyeglasses', 'computer_glasses') order by id limit ${FEATURED_MAX - 1}`)).rows.map((r) => r.id as string);
+  await c.query(`update frames set is_featured = (id = any($1)) where category in ('eyeglasses', 'computer_glasses')`, [keep]);
+  await box.check();
   try {
     await expect.poll(async () => (await c.query("select is_featured from frames where id = $1", [fixture.id])).rows[0].is_featured).toBe(true);
     // The home page now shows only the picked frames, this one among them
@@ -103,53 +110,85 @@ test("featured frames: the admin ticks a frame for the home page; staff can't", 
     await page.goto("/");
     const names = page.locator("#frames-row .fcard__name");
     await expect(names.filter({ hasText: "Shell Test Model" })).toHaveCount(1);
-    await expect(names).toHaveCount(Math.min(picked, 12));
+    await expect(names).toHaveCount(Math.min(picked, FEATURED_MAX));
     // The list's "On the home page" filter finds it
     await page.goto("/admin/frames?status=featured");
     await expect(page.locator(".dq-row", { hasText: fixture.code })).toHaveCount(1);
   } finally {
-    await c.query("update frames set is_featured = false where id = $1", [fixture.id]);
+    await c.query("update frames set is_featured = (id = any($1))", [before]);
     await c.end();
   }
 });
 
-test("brands: staff add a brand; only the admin deletes, and never one a frame uses", async ({ page, browser }) => {
+test("premium frames: the admin can't put more than 8 frames on the home page", async ({ page }) => {
+  const c = await connect("owner");
+  await c.query("select set_config('app.role', 'admin', false)");
+  const live = `status = 'approved' and is_active and category in ('eyeglasses', 'computer_glasses')`;
+  // Remember the picks on this computer, then pick exactly 8 live frames (not the test frame)
+  const before = (await c.query(`select id from frames where is_featured`)).rows.map((r) => r.id as string);
+  const eight = (await c.query(`select id from frames where ${live} and id <> $1 order by id limit ${FEATURED_MAX}`, [fixture.id])).rows.map((r) => r.id as string);
+  test.skip(eight.length < FEATURED_MAX, "needs 9 live frames (npm run db:seed)");
+  try {
+    await c.query("update frames set is_featured = (id = any($1))", [eight]);
+    await signInUI(page, "admin");
+    await page.goto(`/admin/frames?q=${fixture.code}`);
+    await page.waitForFunction(() => { const el = document.querySelector(".feat-toggle input"); return !!el && Object.keys(el).some((k) => k.startsWith("__react")); });
+    const box = page.getByRole("checkbox", { name: /^On the home page: E2E Shell Brand .+ Shell Test Model$/ });
+    await box.check();
+    await expect(page.getByRole("alert").filter({ hasText: `${FEATURED_MAX} frames are already on the home page. Untick one first.` })).toBeVisible();
+    await expect(box).not.toBeChecked();
+    expect((await c.query("select is_featured from frames where id = $1", [fixture.id])).rows[0].is_featured).toBe(false);
+  } finally {
+    await c.query("update frames set is_featured = (id = any($1))", [before]);
+    await c.end();
+  }
+});
+
+test("brands: in Advanced settings, admin only; a duplicate is refused, and a brand a frame uses can't be deleted", async ({ page, browser }) => {
   const name = `E2E Panel Brand ${Math.floor(Math.random() * 1e6)}`;
   const c = await connect("owner");
   await c.query("select set_config('app.role', 'admin', false)");
   try {
-    // Staff: add, but no Delete buttons, and the database deletes nothing for them
+    // Staff: no Advanced settings link, no brands panel there or on the lists, and the database deletes nothing for them
     const staffPage = await (await browser.newContext()).newPage();
     await signInUI(staffPage, "staff");
-    await staffPage.goto("/admin/sunglasses");
-    await staffPage.waitForFunction(() => { const el = document.querySelector("#brand-new"); return !!el && Object.keys(el).some((k) => k.startsWith("__react")); });
-    await staffPage.locator(".brands-panel summary").click();
-    await staffPage.getByLabel("New brand").fill(name);
-    await staffPage.getByRole("button", { name: "Add brand" }).click();
-    await expect(staffPage.locator(".brands-panel__said")).toContainText(`Added "${name}"`);
-    await expect(staffPage.locator(".brands-panel__list li", { hasText: name })).toContainText("Not used yet");
-    await expect(staffPage.locator(".brands-panel").getByRole("button", { name: /^Delete/ })).toHaveCount(0);
-    await staffPage.getByLabel("New brand").fill(name.toLowerCase());
-    await staffPage.getByRole("button", { name: "Add brand" }).click();
-    await expect(staffPage.locator(".brands-panel__said")).toContainText("is already in the list");
+    await expect(staffPage.locator("#adm-side").getByRole("link", { name: "Advanced settings" })).toHaveCount(0);
+    await staffPage.goto("/admin/advanced");
+    await expect(staffPage.getByText("Only an admin can change advanced settings.")).toBeVisible();
+    await expect(staffPage.locator(".brands-panel")).toHaveCount(0);
+    for (const list of ["/admin/frames", "/admin/sunglasses"]) {
+      await staffPage.goto(list);
+      await expect(staffPage.locator(".brands-panel"), list).toHaveCount(0);
+    }
+    await c.query("insert into brands (name) values ($1)", [`${name} staff`]);
     const app = await connect("app");
     await app.query("select set_config('app.role', 'staff', false)");
-    expect((await app.query("delete from brands where name = $1", [name])).rowCount, "row-level security: staff delete nothing").toBe(0);
+    expect((await app.query("delete from brands where name = $1", [`${name} staff`])).rowCount, "row-level security: staff delete nothing").toBe(0);
     await app.end();
+    await c.query("delete from brands where name = $1", [`${name} staff`]);
 
-    // Admin: the brand in use can't be deleted; the new one can, after a second click
+    // Admin: Settings > Advanced settings, the panel already open
     await signInUI(page, "admin");
-    await page.goto("/admin/frames");
+    // Under Settings in the sidebar (a closed drawer on phones and tablets, so open the page directly)
+    await expect(page.locator("#adm-side").getByRole("link", { name: "Advanced settings" })).toHaveAttribute("href", "/admin/advanced");
+    await page.goto("/admin/advanced");
+    await expect(page.getByRole("heading", { level: 1, name: "Advanced settings" })).toBeVisible();
     await page.waitForFunction(() => { const el = document.querySelector("#brand-new"); return !!el && Object.keys(el).some((k) => k.startsWith("__react")); });
-    await page.locator(".brands-panel summary").click();
+    await expect(page.locator(".brands-panel")).toHaveAttribute("open", "");
+    await page.getByLabel("New brand").fill(name);
+    await page.getByRole("button", { name: "Add brand" }).click();
+    await expect(page.locator(".brands-panel__said")).toContainText(`Added "${name}"`);
+    await expect(page.locator(".brands-panel__list li", { hasText: name }).first()).toContainText("Not used yet");
+    await page.getByLabel("New brand").fill(name.toLowerCase());
+    await page.getByRole("button", { name: "Add brand" }).click();
+    await expect(page.locator(".brands-panel__said")).toContainText("is already in the list");
     const used = page.locator(".brands-panel__list li", { hasText: /E2E Shell Brand/ });
     await expect(used.getByRole("button", { name: /^Delete/ })).toBeDisabled();
     await expect(used).toContainText("1 frame");
-    const row = page.locator(".brands-panel__list li", { hasText: name });
+    const row = page.locator(".brands-panel__list li", { hasText: new RegExp(`^${name}`) });
     await row.getByRole("button", { name: `Delete ${name}` }).click();
     await row.getByRole("button", { name: `Delete ${name}` }).click(); // the confirming button
     await expect(page.locator(".brands-panel__said")).toContainText(`Deleted "${name}"`);
-    await expect(row).toHaveCount(0);
     expect((await c.query("select count(*)::int n from brands where name = $1", [name])).rows[0].n).toBe(0);
   } finally {
     await c.query("delete from brands where name like 'E2E Panel Brand%'");

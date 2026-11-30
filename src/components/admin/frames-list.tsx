@@ -4,11 +4,10 @@
    opens the frame form. Filters apply on their own and live in the URL (filter-form.tsx). */
 import Link from "next/link";
 import { withRole } from "@/lib/db";
-import { frameBrandsAdmin, framesList, type Kind, type ListFilters } from "@/lib/queries/admin";
+import { framesList, type Kind, type ListFilters } from "@/lib/queries/admin";
 import { requireStaff } from "@/lib/session";
 import { staffNames } from "@/lib/staff-directory";
 import { AdminIcon } from "./admin-icons";
-import { BrandsPanel } from "./brands-panel";
 import { FeaturedToggle } from "./featured-toggle";
 import { ClearFilters, FilterForm } from "./filter-form";
 import { SoldOutToggle } from "./sold-out-toggle";
@@ -26,7 +25,6 @@ export async function FramesList({ kind, searchParams }: { kind: Kind; searchPar
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
   const f: ListFilters & { mine?: string } = { q: one("q"), status: one("status"), avail: one("avail"), branch: one("branch"), mine: one("mine") };
   let rows = await withRole(staff.role, (tx) => framesList(tx, kind, f, staff.id), staff.id);
-  const brandRows = await withRole(staff.role, (tx) => frameBrandsAdmin(tx), staff.id);
   if (f.mine) rows = rows.filter((r) => r.createdBy === staff.id);
   const names = await staffNames(rows.map((r) => r.createdBy));
   const noun = kind === "sunglasses" ? "sunglasses" : "frames";
@@ -68,8 +66,6 @@ export async function FramesList({ kind, searchParams }: { kind: Kind; searchPar
         <ClearFilters href={base} />
         <Link className="btn btn--primary" href={`${base}/new`}><AdminIcon name="plus" className="icon icon--sm" />Add {kind === "sunglasses" ? "sunglasses" : "frame"}</Link>
       </FilterForm>
-
-      <BrandsPanel brands={brandRows} admin={staff.role === "admin"} />
 
       <section className="apanel" aria-label={`${noun} list`}>
         <div className="apanel__body">

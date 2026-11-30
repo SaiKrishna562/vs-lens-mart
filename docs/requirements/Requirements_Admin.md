@@ -62,7 +62,7 @@ Two roles from the start (`CLAUDE.md`). Approval needs one person to upload and 
 ## 4. Admin layout (shared by every admin page)
 
 - **Separate shell:** the admin has its own simple layout, not the public header, footer or sticky bar. It uses the same design tokens and supports light and dark mode.
-- **Desktop:** a left sidebar with Dashboard · Frames · Sunglasses · Lenses · Eye camps · Gallery · Testimonials · Bookings · Enquiries · Settings (admin only: Branches, Staff, Branch holidays). The top bar shows the signed-in name, role and branch, the theme toggle, "View site" and "Sign out".
+- **Desktop:** a left sidebar with Dashboard · Frames · Sunglasses · Lenses · Eye camps · Gallery · Testimonials · Bookings · Enquiries · Settings (admin only: Branches, Staff, Branch holidays, Advanced settings). The top bar shows the signed-in name, role and branch, the theme toggle, "View site" and "Sign out".
 - **No branch switcher (removed 2026-11-28, developer decision; was a client change of 2026-10-21):** an admin manages both branches without choosing one. The admin's dashboard shows both branch cards, and today's bookings and the bookings list start on "Both branches" (each still has its own branch filter). Staff work on their home branch, shown in the top bar. The sidebar has no "Add frame" button either (same date): on a computer it's in the dashboard's quick actions, on phones and tablets it floats on every list page.
 - **Phone** (staff upload from a phone, Q36): the sidebar becomes a "Menu" drawer. The **Add frame** button stays reachable from every page.
 - **Counts on menu items:** frames waiting for approval (admin), new bookings today, new enquiries.
@@ -114,7 +114,7 @@ Sunglasses use the same form with `category = sunglasses` (and the lens type and
 | | Status | Shown, not edited by staff | Draft · Waiting for approval · Approved · Sent back (with the admin's note) |
 
 - **Brands and colours** come from small lookup tables, so filters stay consistent ("Ray-Ban", not "rayban"). Staff can add a new one; it's saved with the frame.
-- **Brands panel** (2026-11-29, developer request): on the Frames and Sunglasses lists, a folded "Brands (N)" panel lists the frame and sunglasses brands (one shared list; lens brands are separate) with how many frames and pairs of sunglasses use each. Anyone signed in can add a brand (2–40 characters; a name already in the list, whatever its capitals, is refused). Only the admin can delete one, after a second click, and only when no frame uses it (the button is greyed out otherwise); the database refuses staff deletes too.
+- **Brands panel** (2026-11-29, developer request; **moved to Settings › Advanced settings, `/admin/advanced`, on 2026-11-30**): it lists the frame and sunglasses brands (one shared list; lens brands are separate) with how many frames and pairs of sunglasses use each, open on that page. Only the admin sees it there: staff who open the page see "Only an admin can change advanced settings.", and add a new brand while adding a frame (the frame form saves it). The admin can add a brand (2–40 characters; a name already in the list, whatever its capitals, is refused). Only the admin can delete one, after a second click, and only when no frame uses it (the button is greyed out otherwise); the database refuses staff deletes too.
 - **No stock counts, cost price, supplier or barcode:** they belong to the store management system.
 
 ### 6.2 Photos
@@ -155,7 +155,7 @@ Sunglasses use the same form with `category = sunglasses` (and the lens type and
 | Testimonials | Add a customer's first name, branch, quote and the date they agreed | Only with the customer's permission; no invented reviews |
 | Bookings | List by day and branch; status `booked` → `attended` / `no_show` / `cancelled`; Call / WhatsApp the customer | Staff read and update; admin deletes. Deleted automatically after the retention period (`DUMMY` D9) |
 | Enquiries | List of new / replied / closed; reply on WhatsApp or call from the row | As bookings |
-| Settings (admin) | Branches (see 7.1); staff accounts; branch holidays (closed days, which the booking form uses) | |
+| Settings (admin) | Branches (see 7.1); staff accounts; branch holidays (closed days, which the booking form uses); Advanced settings (the brand list) | |
 
 ### 7.1 Branches (`/admin/branches`, client change 2026-10-21; mocked up)
 
