@@ -758,8 +758,9 @@ main [id] { scroll-margin-top: calc(var(--utility-h) + var(--nav-h) + var(--s-4)
 .camp-next__offered li { padding: 4px 12px; border-radius: var(--r-pill); border: 1px solid var(--brass); color: var(--cream); font-size: var(--fs-sm); }
 .camp-next .camp-next__cta { margin-top: auto; align-self: flex-start; color: var(--navy); }
 
-/* Live additions: Our story photo (2026-11-30): the Eye care menu's "Our branches"
-   photo in the welcome section, the placeholder's shape (4:5; 16:9 when stacked) */
-.welcome__img { position: relative; aspect-ratio: 4 / 5; border-radius: var(--r-md); overflow: hidden; }
+/* Live additions: Our story photo (2026-11-30; 4:3 from 2026-12-01): the shop-front
+   photo (public/photos/home/our-story.webp, 4:3) in the welcome section, in a 4:3
+   box on every screen so the whole front shows uncropped. The box must stay
+   position: relative, or the next/image fill photo spreads over the whole section. */
+.welcome__img { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-md); overflow: hidden; }
 .welcome__img img { object-fit: cover; }
-@media (max-width: 1179px) { .welcome__img { aspect-ratio: 16 / 9; } }

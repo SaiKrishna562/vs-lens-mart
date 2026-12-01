@@ -101,7 +101,7 @@ All four are confirmed by the client. Hours come from `site-config.ts`.
 ### 3.4 Welcome to the Optical Family
 
 - **Content:** heading "Welcome to the Optical Family"; 2–3 sentences of the family story; a founder photo; a link "Read our journey →" to `/about`.
-- **Photo for now** (developer request 2026-11-30): the Eye care menu's "Our branches" photo (`public/photos/naiv/our-branches.png`, AI-generated) until the client sends a photo of the shop or the founder. Without the file, the icon placeholder shows.
+- **Photo** (developer's choice 2026-12-01): an AI-generated shop front, `public/photos/home/our-story.webp` (1448 × 1086), shown whole in a 4:3 box on every screen. Without it, the Eye care menu's "Our branches" photo shows, and without that the icon placeholder. The client may send a photo of the shop or the founder later.
 - **Story:** `DUMMY` C1, with "[Founder name]". **TODO (client):** founder name, story and photo.
 - Don't name Dr. N. Venkateswarlu (from the prescription card) as the founder unless the client confirms it.
 

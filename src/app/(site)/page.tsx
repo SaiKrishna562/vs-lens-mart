@@ -53,8 +53,8 @@ export default async function HomePage() {
   const featured = picked.length ? picked.slice(0, FEATURED_MAX) : frames.slice(0, FEATURED_MAX);
   const lensBrands = [...new Set(lenses.map((l) => l.brand))].slice(0, 5);
   const next = camps.upcoming[0];
-  // Our story: the Eye care menu's "Our branches" photo until the client's own shop photo arrives (2026-11-30)
-  const welcomePhoto = sitePhoto("naiv", "our-branches");
+  // Our story: the shop-front photo (developer's choice 2026-12-01), or the Eye care menu's "Our branches" photo without it
+  const welcomePhoto = sitePhoto("home", "our-story") ?? sitePhoto("naiv", "our-branches");
   const past = camps.past.slice(0, 4);
   const names = branches.map((b) => b.name);
   const hours = hoursLine(branches);

@@ -4,6 +4,19 @@ All notable changes to the VS Lens Mart website project documentation and plan a
 
 New entries go at the top, newest first. Each entry starts with a heading `## YYYY-MM-DD · Phase/Sprint · Area`, followed by **Changed**, **Why** and **Files** lines (see `CLAUDE.md`). The v1.0 and v1.1 entries further down are older, plan-version entries.
 
+## 2026-12-01 · Repair · Three files restored after being overwritten with old copies
+- **Changed:** `src/styles/pages.css`, `src/styles/admin.css` and `tests/layout.spec.ts` were restored from the last commit (`c7d4927`), then the Our story 4:3 box from the entry below was redone in `pages.css`, with a comment that the box must stay `position: relative`.
+- **Why:** at 12:10 on 2026-12-01 all three files were replaced at the same moment with old copies (the CSS from commit `465724e`, 9 Nov; the test from `a09cf69`, 16 Nov), most likely by a OneDrive sync restoring older versions; no Claude session was running. The Our story box lost its rules, so the shop-front photo spread over the whole section, and about three weeks of styling disappeared (menu spacing, eye camps layout, staff area). Checked at 1920 and 375 px: the photo sits in its 4:3 box, menu text is 16 px, no sideways scroll.
+- **Files:** `src/styles/pages.css`, `src/styles/admin.css`, `tests/layout.spec.ts`, `docs/changelog.md`
+
+## 2026-12-01 · Home · Our story: shop-front photo in a 4:3 box
+
+- **Changed:** the Our story photo is now an AI-generated shop front (`public/photos/home/our-story.webp`, 1448 × 1086, 4:3) instead of the Eye care menu's "Our branches" photo, which stays as the fallback. The box is 4:3 on every screen (was 4:5 on desktop and 16:9 when stacked), so the whole front and its "VS LENS MART" sign show uncropped and the photo is barely enlarged.
+- **Why:** the developer's choice (2026-12-01), after seeing the old photo cropped and soft in the tall 4:5 box (787 × 552 enlarged about 2×).
+- **Note:** the picture shows text the client hasn't confirmed: the slogan "See Better. Live Brighter." and "Contact Lenses" among the services (contact lenses are off the menu until the client confirms them). Worth checking with the client.
+- **Checked:** 1440 px (541 × 406 beside the text) and the stacked layout (927 × 695), no sideways scroll.
+- **Files:** `public/photos/home/our-story.webp` (new), `src/app/(site)/page.tsx`, `src/styles/pages.css`, `src/lib/site-photos.ts`, `docs/requirements/Requirements_HomePage.md`, `docs/changelog.md`
+
 ## 2026-11-30 · Admin and Home · Advanced settings page; Our story photo
 
 - **Changed:**

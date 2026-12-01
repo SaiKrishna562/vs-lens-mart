@@ -6,7 +6,8 @@ import path from "node:path";
    developer decision 2026-11-28). Shown in development and production.
    - hero/: the homepage hero slideshow
    - naiv/: Men / Women / Kids frames and sunglasses, for the menus and the
-     homepage categories, named like "men-frames.png", plus the Eye care menu cards */
+     homepage categories, named like "men-frames.png", plus the Eye care menu cards
+   - home/: other homepage photos (our-story: the shop front in Our story) */
 const DIR = path.join(process.cwd(), "public", "photos");
 const IMAGE = /\.(jpe?g|png|webp)$/i;
 
