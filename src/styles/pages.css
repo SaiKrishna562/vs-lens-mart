@@ -699,8 +699,35 @@ main [id] { scroll-margin-top: calc(var(--utility-h) + var(--nav-h) + var(--s-4)
 .hero__ctl .quote__dot::before { background: var(--white-64); }
 .hero__ctl .quote__dot[aria-current="true"]::before { background: var(--gold); }
 .hero__ctl .quote__pause { color: var(--white); }
+/* Phones only: photo first, then the headline over its faded lower edge, with the
+   dots centred below the buttons (developer's design 2026-12-02). Below 768 px and
+   Home only, so tablets, desktop and the other page heroes keep their own layout. */
 @media (max-width: 767px) {
-  .hero__ctl { bottom: var(--s-2); }
+  .hero--home::before, .hero--home::after { display: none; }
+  .hero--home .hero__media {
+    position: relative; inset: auto; order: 0; margin-top: var(--nav-h); height: min(clamp(17rem, calc(100svh - 28.5rem), 26rem), 90vw); overflow: hidden;
+    /* The only fade: the lower edge, into the navy behind */
+    -webkit-mask-image: linear-gradient(180deg, #000 54%, rgb(0 0 0 / 0.2) 78%, transparent 98%);
+    mask-image: linear-gradient(180deg, #000 54%, rgb(0 0 0 / 0.2) 78%, transparent 98%);
+  }
+  .hero--home .hero__slide { object-position: 90% 30%; } /* a photo without a crop */
+  /* Cropped around its person or product (PHONE_CROP, hero-slides.tsx), which leaves out
+     the dark left side painted into the photos. !important: next/image sets these inline. */
+  .hero--home .hero__slide.has-crop {
+    inset: 40% auto auto 50% !important; width: calc(100% / var(--crop-w)) !important; height: auto !important; max-width: none;
+    transform: translate(calc(var(--crop-x) * -100%), calc(var(--crop-y) * -100%));
+  }
+  .hero--home .hero__inner { order: 1; gap: var(--s-4); }
+  .hero--home .hero__media ~ .hero__inner { margin-top: -5.5rem; }
+  body:has(.hero--home) .hero--home .hero__inner { padding-block: 0 4rem; }
+  body:has(.hero--home) .hero--home .hero__inner:first-child { padding-top: calc(var(--s-7) + var(--nav-h)); }
+  .hero--home .eyebrow, .hero--home .hero__legacy { display: none; }
+  .hero--home .hero__title { font-size: clamp(1.875rem, 9vw, 2.5rem); }
+  .hero--home .hero__sub { font-size: 1rem; }
+  .hero--home .hero__actions { margin-top: var(--s-2); }
+  .hero--home .hero__ctl { right: auto; left: 50%; transform: translateX(-50%); bottom: var(--s-2); padding: 0; background: none; }
+  .hero--home .hero__ctl .quote__dot { width: 32px; }
+  .hero--home .hero__ctl .quote__dot[aria-current="true"]::before { width: 24px; border-radius: var(--r-pill); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero__slide { transition: none; }

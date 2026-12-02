@@ -4,6 +4,16 @@ All notable changes to the VS Lens Mart website project documentation and plan a
 
 New entries go at the top, newest first. Each entry starts with a heading `## YYYY-MM-DD · Phase/Sprint · Area`, followed by **Changed**, **Why** and **Files** lines (see `CLAUDE.md`). The v1.0 and v1.1 entries further down are older, plan-version entries.
 
+## 2026-12-02 · Home · Phone hero: photos centred, fade only at the bottom
+- **Changed:** below 768 px each hero photo is cropped around its person or product (then zoomed out a little), leaving out most of the dark side painted into the file, and only the lower edge fades. The faint line under the photo is gone. Tablets and desktop keep their layout. The phone hero test also checks that every photo fills its box.
+- **Why:** developer request: no fading at the side, subjects centred.
+- **Files:** `src/components/home/hero-slides.tsx`, `src/styles/pages.css`, `tests/home.spec.ts`, `docs/requirements/Requirements_HomePage.md`, `docs/changelog.md`
+
+## 2026-12-02 · Home · New hero layout on phones
+- **Changed:** below 768 px the home hero shows the photo first, fading to navy, with the headline over its lower edge, then the buttons and centred slideshow dots (the current one a gold pill). The eyebrow and legacy line are hidden on phones. The phone photo is requested at a larger size so its crop stays sharp. Tablets, desktop and other page heroes are unchanged. New test for both layouts.
+- **Why:** developer request with a sample design: on phones the photo sat below the text and buttons. The pause button, theme toggle and WhatsApp icon stay, though the sample leaves them out.
+- **Files:** `src/styles/pages.css`, `src/components/home/hero-slides.tsx`, `tests/home.spec.ts`, `docs/requirements/Requirements_HomePage.md`, `docs/changelog.md`
+
 ## 2026-12-01 · Repair · Three files restored after being overwritten with old copies
 - **Changed:** `src/styles/pages.css`, `src/styles/admin.css` and `tests/layout.spec.ts` were restored from the last commit (`c7d4927`), then the Our story 4:3 box from the entry below was redone in `pages.css`, with a comment that the box must stay `position: relative`.
 - **Why:** at 12:10 on 2026-12-01 all three files were replaced at the same moment with old copies (the CSS from commit `465724e`, 9 Nov; the test from `a09cf69`, 16 Nov), most likely by a OneDrive sync restoring older versions; no Claude session was running. The Our story box lost its rules, so the shop-front photo spread over the whole section, and about three weeks of styling disappeared (menu spacing, eye camps layout, staff area). Checked at 1920 and 375 px: the photo sits in its 4:3 box, menu text is 16 px, no sideways scroll.

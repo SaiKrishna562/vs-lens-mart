@@ -75,7 +75,7 @@ Layout from the design image: the photo on the right, with text and buttons on t
   - The utility strip above stays solid, and other pages keep the solid bar.
   - Browsers without blur support get 85% navy instead.
 - Video in the hero: no. The client was "Not sure" (Q11), and a photo loads faster on phones.
-- **Mobile (360 px):** the headline and buttons stack above the photo. The photo is cropped to keep faces visible, and the buttons are full width.
+- **Phones (below 768 px; developer's design, 2026-12-02; not yet confirmed by the client):** the photo comes first, under the bar, each one cropped so its person or product is centred and the dark left side of the file is left out (`PHONE_CROP` in `hero-slides.tsx`; add an entry for a new photo). The only fade is at the bottom. Its lower edge fades to navy, with the headline over it, then the subtext, full-width buttons and centred slideshow dots with the pause button. The eyebrow and legacy line are hidden ("Since 1999" is in the utility strip above and the trust strip below). The bar looks solid navy at the top because it sits over navy. 768 px and wider keep the layout above.
 
 ### 3.2 Quick cards
 
@@ -256,7 +256,7 @@ Done when:
 ## 7. Build notes (sprint 5.2, 2026-10-25)
 
 - **Hero photos: a slideshow** (developer decision 2026-10-25; the signed-off mockup has one still photo, so show the client):
-  - **How it works:** the photos cross-fade every 6 s (fades only); a pause button and dots sit bottom-right; with reduced motion only the first photo shows, with no controls. Only the first photo loads straight away.
+  - **How it works:** the photos cross-fade every 6 s (fades only); a pause button and dots sit bottom-right (phones: centred under the buttons); with reduced motion only the first photo shows, with no controls. Only the first photo loads straight away.
   - 5 AI-generated photos in `public/photos/hero/`, kept as the final photos (developer decision 2026-11-28) and shown in production; a test checks that.
   - **With the client's real photos:** move them to a real folder, list them in the page instead of `dummyHeroPhotos()`, and give each one alt text describing it (the dummy ones are decorative, `alt=""`).
 - **Nav on Home** (developer decision 2026-10-25): see-through navy with white text over the hero, more navy past it, as in the signed-off mockup. Other pages keep the white light-mode bar. Done in CSS with `body:has(.hero--home)`, so nothing flashes while loading.

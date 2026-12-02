@@ -71,6 +71,42 @@ test("hero: three lines with the years worked out from 1999, exactly two buttons
   expect(await noScroll(page), "sideways scroll").toBe(0);
 });
 
+test("hero layout: photo on top with the text over its lower edge on phones; photo beside the text from 768 px", async ({ page }) => {
+  await open(page);
+  await page.locator(".hero__ctl").waitFor(); // added once the script knows motion is allowed
+  const look = () => page.evaluate(() => {
+    const box = (s: string) => { const r = document.querySelector(s)!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left }; };
+    return { nav: box(".nav"), media: box(".hero__media"), title: box(".hero__title"), actions: box(".hero__actions"), ctl: box(".hero__ctl"), hero: box(".hero"),
+      eyebrow: getComputedStyle(document.querySelector(".hero .eyebrow")!).display };
+  });
+  const phone = async () => {
+    const l = await look();
+    expect(Math.abs(l.media.top - l.nav.bottom), "photo starts under the bar").toBeLessThan(2);
+    expect(l.title.top, "text overlaps the photo's lower edge").toBeLessThan(l.media.bottom);
+    expect(l.title.top, "text is below the middle of the photo").toBeGreaterThan((l.media.top + l.media.bottom) / 2);
+    expect(l.ctl.top, "dots clear of the buttons").toBeGreaterThanOrEqual(l.actions.bottom);
+    expect(l.ctl.bottom).toBeLessThanOrEqual(l.hero.bottom);
+    const gaps = await page.evaluate(() => {
+      const m = document.querySelector(".hero__media")!.getBoundingClientRect();
+      return [...document.querySelectorAll(".hero__slide")].filter((el) => {
+        const s = el.getBoundingClientRect();
+        return s.left > m.left + 1 || s.right < m.right - 1 || s.top > m.top + 1 || s.bottom < m.bottom - 1;
+      }).length;
+    });
+    expect(gaps, "photos that leave a gap in the box").toBe(0);
+  };
+  if (page.viewportSize()!.width >= 768) {
+    const l = await look();
+    expect(l.media.left, "photo on the right").toBeGreaterThan(100);
+    expect(Math.abs(l.media.top - l.hero.top), "photo as tall as the hero").toBeLessThan(2);
+    expect(l.eyebrow).toBe("flex");
+  } else {
+    await phone();
+    await page.setViewportSize({ width: 767, height: 900 });
+    await phone();
+  }
+});
+
 test("quick cards: WhatsApp asks which branch; Visit a store goes to the branches; hours come from the database", async ({ page }) => {
   const { branches } = await db();
   await open(page);
