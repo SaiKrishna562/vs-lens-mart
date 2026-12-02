@@ -22,6 +22,13 @@
       "when": 1795894777971,
       "tag": "0002_massive_nomad",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796108687034,
+      "tag": "0003_silent_domino",
+      "breakpoints": true
     }
   ]
 }

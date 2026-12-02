@@ -13,6 +13,7 @@ import { PickerButton } from "@/components/site/branch-picker";
 import { DummyTag } from "@/components/site/dummy-tag";
 import { YearsSince } from "@/components/site/footer-year";
 import { Icon, type IconName } from "@/components/site/icons";
+import { Stars } from "@/components/site/stars";
 import { Reveal } from "@/components/site/reveal";
 import { hoursLine } from "@/components/site/site-chrome";
 import { getCatalogue } from "@/lib/catalogue-data";
@@ -247,6 +248,7 @@ export default async function HomePage() {
             <div className="reviews">
               {reviews.slice(0, 3).map((r) => (
                 <figure className="review-card" key={r.id}>
+                  <Stars rating={r.rating} />
                   <blockquote>&ldquo;{r.quote}&rdquo;</blockquote>
                   <footer>{r.firstName}{r.branch ? `, ${r.branch}` : ""}</footer>
                 </figure>

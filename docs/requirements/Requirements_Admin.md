@@ -115,6 +115,7 @@ Sunglasses use the same form with `category = sunglasses` (and the lens type and
 
 - **Brands and colours** come from small lookup tables, so filters stay consistent ("Ray-Ban", not "rayban"). Staff can add a new one; it's saved with the frame.
 - **Brands panel** (2026-11-29, developer request; **moved to Settings › Advanced settings, `/admin/advanced`, on 2026-11-30**): it lists the frame and sunglasses brands (one shared list; lens brands are separate) with how many frames and pairs of sunglasses use each, open on that page. Only the admin sees it there: staff who open the page see "Only an admin can change advanced settings.", and add a new brand while adding a frame (the frame form saves it). The admin can add a brand (2–40 characters; a name already in the list, whatever its capitals, is refused). Only the admin can delete one, after a second click, and only when no frame uses it (the button is greyed out otherwise); the database refuses staff deletes too.
+- **Customer reviews section** (2026-12-01, developer request): Advanced settings (`/admin/advanced#reviews`) also has a "Customer reviews and ratings" section, under the brands. It is the Testimonials page's form and list (first name, branch, quote, **stars they gave, 1 to 5, required**, date they agreed, show on site), so reviews and ratings can be managed from either page. Staff see this section too (they add reviews on the Testimonials page anyway); the brand list stays admin-only, and only the admin deletes a review.
 - **No stock counts, cost price, supplier or barcode:** they belong to the store management system.
 
 ### 6.2 Photos
@@ -152,7 +153,7 @@ Sunglasses use the same form with `category = sunglasses` (and the lens type and
 | Lenses | Add / edit / hide lenses (`Requirements_Lenses.md` section 2) | No approval step |
 | Eye camps | See 7.2 | Mocked up (`admin-camps.html`) |
 | Gallery | Upload photos with tag, caption, branch, month (`Requirements_Gallery.md` section 2) | "Shows people" requires the consent tick; Customers tag blocked until Q146 is confirmed |
-| Testimonials | Add a customer's first name, branch, quote and the date they agreed | Only with the customer's permission; no invented reviews |
+| Testimonials | Add a customer's first name, branch, quote, the stars they gave (1 to 5, required) and the date they agreed | Only with the customer's permission; no invented reviews or ratings. The database refuses a rating outside 1 to 5 |
 | Bookings | List by day and branch; status `booked` → `attended` / `no_show` / `cancelled`; Call / WhatsApp the customer | Staff read and update; admin deletes. Deleted automatically after the retention period (`DUMMY` D9) |
 | Enquiries | List of new / replied / closed; reply on WhatsApp or call from the row | As bookings |
 | Settings (admin) | Branches (see 7.1); staff accounts; branch holidays (closed days, which the booking form uses); Advanced settings (the brand list) | |

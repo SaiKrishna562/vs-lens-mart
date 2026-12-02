@@ -167,7 +167,15 @@ test("eye camps, reviews and branches show the database's content; each branch h
   if (past[0]) await expect(page.locator(".camp-past figcaption").first()).toContainText(past[0].title);
 
   await expect(page.locator(".review-card")).toHaveCount(Math.min(3, reviews.length));
-  if (reviews[0]) await expect(page.locator(".review-card").first()).toContainText(reviews[0].quote);
+  if (reviews[0]) {
+    const first = page.locator(".review-card").first();
+    await expect(first).toContainText(reviews[0].quote);
+    // The stars staff entered, one per point; none without a rating
+    if (reviews[0].rating) {
+      await expect(first.getByRole("img", { name: `${reviews[0].rating} out of 5 stars` })).toBeVisible();
+      await expect(first.locator(".stars .icon")).toHaveCount(reviews[0].rating);
+    } else await expect(first.locator(".stars")).toHaveCount(0);
+  }
 
   for (const b of branches) {
     const card = page.locator(`article#${b.slug}`);

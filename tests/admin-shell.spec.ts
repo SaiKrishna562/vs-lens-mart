@@ -154,7 +154,7 @@ test("brands: in Advanced settings, admin only; a duplicate is refused, and a br
     await signInUI(staffPage, "staff");
     await expect(staffPage.locator("#adm-side").getByRole("link", { name: "Advanced settings" })).toHaveCount(0);
     await staffPage.goto("/admin/advanced");
-    await expect(staffPage.getByText("Only an admin can change advanced settings.")).toBeVisible();
+    await expect(staffPage.getByText("Only an admin can change the brand list.")).toBeVisible();
     await expect(staffPage.locator(".brands-panel")).toHaveCount(0);
     for (const list of ["/admin/frames", "/admin/sunglasses"]) {
       await staffPage.goto(list);

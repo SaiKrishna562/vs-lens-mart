@@ -367,3 +367,13 @@
 /* Premium frames limit message beside the "On home page" checkbox (2026-11-30) */
 .feat-toggle__wrap { display: grid; gap: 4px; justify-items: end; }
 .feat-toggle__full { max-width: 14rem; font-size: var(--fs-xs); font-weight: 600; color: var(--heading); text-align: right; }
+
+/* Live additions: star picker on the testimonial form (2026-12-01) */
+.t-star { display: inline-flex; align-items: center; gap: 6px; }
+.t-star .icon { fill: var(--gold); stroke: var(--brass); }
+.t-stars { color: var(--accent-ink); font-size: var(--fs-xs); font-weight: 600; }
+
+/* Live additions: Customer reviews section in Advanced settings (2026-12-01) */
+.adv-reviews { margin-top: var(--s-6); scroll-margin-top: calc(var(--adm-top-h) + var(--s-4)); }
+.adv-reviews__title { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-lg); color: var(--heading); margin-bottom: var(--s-2); }
+.adv-reviews__lead { max-width: 62ch; margin-bottom: var(--s-4); font-size: var(--fs-sm); color: var(--text-muted); }

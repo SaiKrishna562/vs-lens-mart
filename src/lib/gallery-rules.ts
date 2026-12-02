@@ -39,6 +39,8 @@ export const testimonialFields = z.object({
   firstName: z.string().trim().min(2, "Enter the customer's first name (and initial if they like).").max(40, "Up to 40 characters."),
   branch: z.string().regex(/^[a-z0-9-]*$/).transform((s) => s || null),
   quote: z.string().trim().min(10, "Enter what the customer said, in their words.").max(300, "Keep the quote under 300 characters."),
+  // The stars the customer gave (1 to 5). Required, so a review is never shown with an invented rating
+  rating: z.coerce.number().int().min(1, "Choose how many stars the customer gave.").max(5, "Choose 1 to 5 stars."),
   agreedOn: z.string().refine(isDay, "Enter the date the customer agreed to be quoted.")
     .refine((d) => d <= nowInIndia().day, "The date they agreed can't be in the future."),
   isVisible: z.boolean(),

@@ -1,26 +1,29 @@
 "use client";
 
 /* Add or edit a testimonial (Requirements_Admin.md 7): only a real customer's
-   words, with the date they agreed to be quoted. */
+   words, the stars they gave (1 to 5) and the date they agreed to be quoted. */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { deleteTestimonial, saveTestimonial } from "@/app/admin/(staff)/testimonials/actions";
 import { fieldErrors, nowInIndia } from "@/lib/booking-rules";
 import { testimonialFields } from "@/lib/gallery-rules";
+import { Icon } from "@/components/site/icons";
 
 export type TestimonialFormProps = {
   role: "admin" | "staff";
+  /** The page the form sits on: /admin/testimonials, or Advanced settings' reviews section */
+  back?: string;
   branches: { slug: string; name: string }[];
-  item: null | { id: string; firstName: string; branch: string | null; quote: string; agreedOn: string; isVisible: boolean };
+  item: null | { id: string; firstName: string; branch: string | null; quote: string; rating: number | null; agreedOn: string; isVisible: boolean };
 };
 const noop = () => () => {};
 
-export function TestimonialForm({ role, branches, item }: TestimonialFormProps) {
+export function TestimonialForm({ role, branches, item, back = "/admin/testimonials" }: TestimonialFormProps) {
   const router = useRouter();
   const today = useSyncExternalStore(noop, () => nowInIndia().day, () => "");
-  const blank = { firstName: "", branch: "", quote: "", agreedOn: "", isVisible: true };
-  const [f, setF] = useState(item ? { firstName: item.firstName, branch: item.branch ?? "", quote: item.quote, agreedOn: item.agreedOn, isVisible: item.isVisible } : blank);
+  const blank = { firstName: "", branch: "", quote: "", rating: 0, agreedOn: "", isVisible: true };
+  const [f, setF] = useState(item ? { firstName: item.firstName, branch: item.branch ?? "", quote: item.quote, rating: item.rating ?? 0, agreedOn: item.agreedOn, isVisible: item.isVisible } : blank);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState("");
@@ -41,7 +44,7 @@ export function TestimonialForm({ role, branches, item }: TestimonialFormProps) 
     setErrors({}); setBusy(true); setSaved("");
     const fd = new FormData();
     if (item) fd.set("id", item.id);
-    fd.set("firstName", f.firstName); fd.set("branch", f.branch); fd.set("quote", f.quote); fd.set("agreedOn", f.agreedOn); fd.set("isVisible", f.isVisible ? "yes" : "");
+    fd.set("firstName", f.firstName); fd.set("branch", f.branch); fd.set("quote", f.quote); fd.set("rating", String(f.rating)); fd.set("agreedOn", f.agreedOn); fd.set("isVisible", f.isVisible ? "yes" : "");
     try {
       const r = await saveTestimonial(fd);
       if (!r.ok) return setErrors(r.errors);
@@ -85,6 +88,19 @@ export function TestimonialForm({ role, branches, item }: TestimonialFormProps) 
           <span className="ffield__hint" id="t-count">{f.quote.length} / 300. Their own words; don&apos;t add to them.</span>
           {err("quote")}
         </div>
+        <fieldset className="fchips" id="t-rating">
+          <legend>Stars they gave</legend>
+          <div className="chips-pick" role="radiogroup" aria-label="Stars they gave">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <label className="rchoice" key={n}>
+                <input type="radio" name="rating" value={n} checked={f.rating === n} onChange={() => set("rating", n)} />
+                <span className="t-star"><Icon name="star" className="icon icon--sm" /><span aria-hidden="true">{n}</span><span className="sr-only">{n} {n === 1 ? "star" : "stars"}</span></span>
+              </label>
+            ))}
+          </div>
+          <span className="ffield__hint">The rating the customer gave you, as they said it.</span>
+          {err("rating")}
+        </fieldset>
         <div className={box("agreedOn")} style={{ maxWidth: "16rem" }}>
           <label htmlFor="t-agreedOn">Date they agreed to be quoted</label>
           <input id="t-agreedOn" type="date" max={today || undefined} value={f.agreedOn} onChange={(e) => set("agreedOn", e.target.value)} />
@@ -93,7 +109,7 @@ export function TestimonialForm({ role, branches, item }: TestimonialFormProps) 
         <label className="consent"><input type="checkbox" checked={f.isVisible} onChange={(e) => set("isVisible", e.target.checked)} /><span>Show it on the site</span></label>
         <div className="factions">
           <span className="factions__note" aria-live="polite">{busy ? "Saving…" : ""}</span>
-          {item && <Link className="btn btn--outline-dark" href="/admin/testimonials">Cancel</Link>}
+          {item && <Link className="btn btn--outline-dark" href={back}>Cancel</Link>}
           {item && role === "admin" && <button className="btn btn--outline-dark" type="button" onClick={() => setAsking(true)}>Delete</button>}
           <button className="btn btn--primary" type="submit" disabled={busy}>{item ? "Save changes" : "Add testimonial"}</button>
         </div>
@@ -104,7 +120,7 @@ export function TestimonialForm({ role, branches, item }: TestimonialFormProps) 
           <p>This can&apos;t be undone.</p>
           <div className="adm-dialog__actions">
             <button className="btn btn--outline-dark" type="button" onClick={() => setAsking(false)}>Cancel</button>
-            <button className="btn btn--primary" type="button" onClick={async () => { setAsking(false); await deleteTestimonial(item.id); router.replace("/admin/testimonials"); }}>Delete testimonial</button>
+            <button className="btn btn--primary" type="button" onClick={async () => { setAsking(false); await deleteTestimonial(item.id); router.replace(back); }}>Delete testimonial</button>
           </div>
         </dialog>
       )}

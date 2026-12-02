@@ -125,14 +125,14 @@ async function main() {
         [lensBrandId[brand], name, type.replace(/-/g, "_"), features, price]);
     }
 
-    // DUMMY C8 testimonials (never live; the section stays hidden until real ones exist)
-    const quotes = [
-      ["Sample Customer 1", "indresham", "They tested my eyes carefully and explained everything simply."],
-      ["Sample Customer 2", "patelguda", "Honest advice on frames, nothing pushed on me."],
-      ["Sample Customer 3", "indresham", "Lenses were fitted quickly and the glasses feel right."],
+    // DUMMY C8 testimonials and their star ratings (never live; the section stays hidden until real ones exist)
+    const quotes: [string, string, string, number][] = [
+      ["Sample Customer 1", "indresham", "They tested my eyes carefully and explained everything simply.", 5],
+      ["Sample Customer 2", "patelguda", "Honest advice on frames, nothing pushed on me.", 5],
+      ["Sample Customer 3", "indresham", "Lenses were fitted quickly and the glasses feel right.", 4],
     ];
-    for (const [name, b, quote] of quotes) {
-      await q("insert into testimonials (first_name, branch_id, quote, agreed_on) values ($1, $2, $3, current_date)", [name, branchId[b], quote]);
+    for (const [name, b, quote, rating] of quotes) {
+      await q("insert into testimonials (first_name, branch_id, quote, rating, agreed_on) values ($1, $2, $3, $4, current_date)", [name, branchId[b], quote, rating]);
     }
 
     await q("commit");

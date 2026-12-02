@@ -194,7 +194,7 @@ export function galleryAdminList(tx: Tx) {
 export function testimonialsAdminList(tx: Tx) {
   return tx.select({
     id: testimonials.id, firstName: testimonials.firstName, branch: branches.slug, branchName: branches.name, quote: testimonials.quote,
-    agreedOn: testimonials.agreedOn, isVisible: testimonials.isVisible,
+    rating: testimonials.rating, agreedOn: testimonials.agreedOn, isVisible: testimonials.isVisible,
   }).from(testimonials).leftJoin(branches, eq(branches.id, testimonials.branchId)).orderBy(desc(testimonials.agreedOn), desc(testimonials.createdAt)).limit(300);
 }
 

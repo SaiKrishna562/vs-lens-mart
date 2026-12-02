@@ -207,10 +207,13 @@ export const testimonials = pgTable("testimonials", {
   firstName: text("first_name").notNull(),
   branchId: uuid("branch_id").references(() => branches.id),
   quote: text("quote").notNull(),
+  // Stars the customer gave, 1 to 5, as staff entered it (2026-12-01). Empty for
+  // older rows: they show no stars rather than an invented rating.
+  rating: smallint("rating"),
   agreedOn: date("agreed_on").notNull(), // the day the customer agreed to be quoted
   isVisible: boolean("is_visible").notNull().default(true),
   ...audit,
-});
+}, (t) => [check("testimonials_rating", sql`${t.rating} between 1 and 5`)]);
 
 /* ---------- Private: bookings and enquiries (public may insert, never read) ---------- */
 export const appointments = pgTable("appointments", {

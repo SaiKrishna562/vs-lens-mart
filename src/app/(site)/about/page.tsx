@@ -6,6 +6,7 @@ import { PickerButton } from "@/components/site/branch-picker";
 import { DummyTag } from "@/components/site/dummy-tag";
 import { YearsSince } from "@/components/site/footer-year";
 import { Icon } from "@/components/site/icons";
+import { Stars } from "@/components/site/stars";
 import { Reveal } from "@/components/site/reveal";
 import { longDate } from "@/lib/camp-rules";
 import { getCamps, getGallery, getTestimonials } from "@/lib/content-data";
@@ -147,6 +148,7 @@ export default async function AboutPage() {
             <div className="reviews">
               {reviews.slice(0, 6).map((r) => (
                 <figure className="review-card" key={r.id}>
+                  <Stars rating={r.rating} />
                   <blockquote>&ldquo;{r.quote}&rdquo;</blockquote>
                   <footer>{r.firstName}{r.branch ? `, ${r.branch}` : ""}</footer>
                 </figure>

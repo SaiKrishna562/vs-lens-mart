@@ -67,11 +67,11 @@ export async function galleryQuery(tx: Tx): Promise<GalleryItem[]> {
     .orderBy(sql`${galleryPhotos.month} desc nulls last`, desc(galleryPhotos.createdAt));
 }
 
-export type TestimonialItem = { id: string; firstName: string; branch: string | null; quote: string; agreedOn: string };
+export type TestimonialItem = { id: string; firstName: string; branch: string | null; quote: string; rating: number | null; agreedOn: string };
 
 /** Visible testimonials, the most recently agreed first. */
 export async function testimonialsQuery(tx: Tx): Promise<TestimonialItem[]> {
-  return tx.select({ id: testimonials.id, firstName: testimonials.firstName, branch: branches.name, quote: testimonials.quote, agreedOn: testimonials.agreedOn })
+  return tx.select({ id: testimonials.id, firstName: testimonials.firstName, branch: branches.name, quote: testimonials.quote, rating: testimonials.rating, agreedOn: testimonials.agreedOn })
     .from(testimonials).leftJoin(branches, eq(branches.id, testimonials.branchId))
     .where(eq(testimonials.isVisible, true)).orderBy(desc(testimonials.agreedOn), desc(testimonials.createdAt));
 }

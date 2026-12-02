@@ -1,7 +1,7 @@
 "use server";
 
 /* Staff testimonials (Requirements_Admin.md 7): a real customer's first name,
-   branch, words and the date they agreed to be quoted. Never invented reviews,
+   branch, words, the stars they gave (1 to 5) and the date they agreed to be quoted. Never invented reviews,
    so the agreed date is required. Staff add, edit and hide; only an admin deletes. */
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
@@ -27,13 +27,13 @@ export async function saveTestimonial(fd: FormData): Promise<TestimonialResult> 
   if (rowId && !rowId.success) return { ok: false, errors: { form: "This testimonial no longer exists." } };
   const parsed = testimonialFields.safeParse({
     firstName: String(fd.get("firstName") ?? ""), branch: String(fd.get("branch") ?? ""), quote: String(fd.get("quote") ?? ""),
-    agreedOn: String(fd.get("agreedOn") ?? ""), isVisible: fd.get("isVisible") === "yes",
+    rating: String(fd.get("rating") ?? "0"), agreedOn: String(fd.get("agreedOn") ?? ""), isVisible: fd.get("isVisible") === "yes",
   });
   if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error) };
   const f = parsed.data;
   return withRole(staff.role, async (tx): Promise<TestimonialResult> => {
     const branchId = f.branch ? (await tx.select({ id: branches.id }).from(branches).where(eq(branches.slug, f.branch)))[0]?.id ?? null : null;
-    const values = { firstName: f.firstName, branchId, quote: f.quote, agreedOn: f.agreedOn, isVisible: f.isVisible, updatedBy: staff.id, updatedAt: new Date() };
+    const values = { firstName: f.firstName, branchId, quote: f.quote, rating: f.rating, agreedOn: f.agreedOn, isVisible: f.isVisible, updatedBy: staff.id, updatedAt: new Date() };
     if (rowId) {
       const done = await tx.update(testimonials).set(values).where(eq(testimonials.id, rowId.data)).returning({ id: testimonials.id });
       if (!done.length) return { ok: false, errors: { form: "This testimonial no longer exists." } };

@@ -264,7 +264,7 @@ Done when:
   - Premium frames: the admin's picks among live eyeglasses and computer glasses, up to 8, or the 8 newest when none are picked (`/sunglasses` has its own tile).
   - Lens brands: up to 5, from the lenses staff add.
   - Eye camps: the next camp and up to 4 past ones, with their cover photo when one is uploaded.
-  - Reviews: the first 3 testimonials, shown **without stars**, because the table has no rating and none is invented.
+  - Reviews: the first 3 testimonials, each with its **star rating** (gold stars, read out as "4 out of 5 stars"). Staff enter the stars the customer gave when they add a review (from 2026-12-01). A testimonial saved before then has no rating and shows no stars, so none is invented.
   - Branches: the same branch cards as Contact and About.
   - Each section is left out when it has nothing to show.
 - **Shared facts:** hours and branch names in the quick cards and trust strip come from the database (`hoursLine()`), never hard-coded.

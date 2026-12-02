@@ -5,12 +5,13 @@ import { AdvancedSettings } from "@/components/admin/advanced-settings";
 
 export const metadata: Metadata = { title: "Advanced settings" };
 
-/* Advanced settings (admin): the frame and sunglasses brand list
-   (Requirements_Admin.md settings; moved here from the Frames lists 2026-11-30). */
-export default function Page() {
+/* Advanced settings: the frame and sunglasses brand list (admin; moved here from
+   the Frames lists 2026-11-30) and the customer reviews with their star ratings
+   (2026-12-01). Requirements_Admin.md settings. */
+export default function Page({ searchParams }: PageProps<"/admin/advanced">) {
   return (
     <Suspense fallback={<AdminLoading />}>
-      <AdvancedSettings />
+      <AdvancedSettings searchParams={searchParams} />
     </Suspense>
   );
 }

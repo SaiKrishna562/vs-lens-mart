@@ -272,7 +272,7 @@ test("an admin deletes a gallery photo and its file", async ({ browser }) => {
   await expect.poll(() => existsSync(uploads(stored)), "photo file removed").toBe(false);
 });
 
-test("testimonials: the agreed date is required and can't be in the future; staff add, only an admin deletes", async ({ browser }) => {
+test("testimonials: stars and the agreed date are required, the date can't be in the future; staff add, only an admin deletes", async ({ browser }) => {
   const name = `E2E Content Asha ${STAMP}`;
   const page = await as(browser, "staff");
   await page.goto("/admin/testimonials");
@@ -281,6 +281,9 @@ test("testimonials: the agreed date is required and can't be in the future; staf
   await page.getByLabel("What they said").fill("Careful eye test and honest advice on frames.");
   await page.getByRole("button", { name: "Add testimonial" }).click();
   await expect(page.locator(".esummary")).toContainText("Enter the date the customer agreed to be quoted.");
+  await expect(page.locator(".esummary"), "a review needs the stars the customer gave").toContainText("Choose how many stars the customer gave.");
+  await page.locator("#t-rating label", { hasText: "4 stars" }).click();
+  await expect(page.getByRole("radio", { name: "4 stars" })).toBeChecked();
   await page.getByLabel("Date they agreed to be quoted").fill(addDays(nowInIndia().day, 5));
   await page.getByRole("button", { name: "Add testimonial" }).click();
   await expect(page.locator(".esummary")).toContainText("can't be in the future");
@@ -288,12 +291,17 @@ test("testimonials: the agreed date is required and can't be in the future; staf
   await page.getByLabel("Branch").selectOption("indresham");
   await page.getByRole("button", { name: "Add testimonial" }).click();
   await expect(page.getByText("Saved. It shows with the reviews on the site.").filter({ visible: true })).toBeVisible();
-  await expect(page.locator(".bk-row", { hasText: name })).toBeVisible();
+  await expect(page.locator(".bk-row", { hasText: name })).toContainText("4 of 5");
 
   const c = await owner();
-  const row = (await c.query("select t.id, t.agreed_on::text, b.slug from testimonials t left join branches b on b.id = t.branch_id where first_name = $1", [name])).rows[0];
+  const row = (await c.query("select t.id, t.agreed_on::text, t.rating, b.slug from testimonials t left join branches b on b.id = t.branch_id where first_name = $1", [name])).rows[0];
+  // The database itself refuses a rating outside 1 to 5
+  await c.query("begin");
+  await c.query("select set_config('app.role', 'admin', true)");
+  await expect(c.query("update testimonials set rating = 6 where id = $1", [row.id]), "rating above 5").rejects.toThrow(/testimonials_rating/);
+  await c.query("rollback");
   await c.end();
-  expect(row).toMatchObject({ agreed_on: nowInIndia().day, slug: "indresham" });
+  expect(row).toMatchObject({ agreed_on: nowInIndia().day, rating: 4, slug: "indresham" });
 
   await page.goto(`/admin/testimonials?id=${row.id}`);
   await expect(page.getByRole("button", { name: "Delete" }), "staff can't delete").toHaveCount(0);
@@ -302,5 +310,30 @@ test("testimonials: the agreed date is required and can't be in the future; staf
   await admin.getByRole("button", { name: "Delete", exact: true }).click();
   await admin.getByRole("dialog").getByRole("button", { name: "Delete testimonial" }).click();
   await expect(admin.locator(".bk-row", { hasText: name })).toHaveCount(0);
+});
+
+test("advanced settings: reviews with their star rating can be added there too; staff see reviews but not the brand list", async ({ browser }) => {
+  const name = `E2E Content Ravi ${STAMP}`;
+  const admin = await as(browser, "admin");
+  await admin.goto("/admin/advanced");
+  const sec = admin.locator("#reviews");
+  await expect(sec.getByRole("heading", { name: "Customer reviews and ratings" })).toBeVisible();
+  await ready(admin, "#t-firstName");
+  await sec.getByLabel("Customer's first name").fill(name);
+  await sec.getByLabel("What they said").fill("Friendly staff and the new glasses fit perfectly.");
+  await sec.locator("#t-rating label", { hasText: "5 stars" }).click();
+  await sec.getByLabel("Date they agreed to be quoted").fill(nowInIndia().day);
+  await sec.getByRole("button", { name: "Add testimonial" }).click();
+  await expect(sec.getByText("Saved. It shows with the reviews on the site.")).toBeVisible();
+  const row = sec.locator(".bk-row", { hasText: name });
+  await expect(row).toContainText("5 of 5");
+  // Editing stays on Advanced settings
+  await expect(row.getByRole("link", { name: /Edit/ })).toHaveAttribute("href", /^\/admin\/advanced\?id=[0-9a-f-]{36}#reviews$/);
+
+  const staff = await as(browser, "staff");
+  await staff.goto("/admin/advanced");
+  await expect(staff.getByRole("heading", { name: "Customer reviews and ratings" })).toBeVisible();
+  await expect(staff.locator("#reviews .bk-row", { hasText: name })).toBeVisible();
+  await expect(staff.getByText("Only an admin can change the brand list.")).toBeVisible();
 });
 

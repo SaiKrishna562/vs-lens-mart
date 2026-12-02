@@ -83,6 +83,8 @@ test("about: branches, gallery preview, reviews and the camps band follow the da
   const branches = await n("select count(*) n from branches where is_visible");
   const photos = await n("select count(*) n from gallery_photos where is_visible and tag <> 'customers'");
   const reviews = await n("select count(*) n from testimonials where is_visible");
+  // Of the (up to 6) reviews shown, how many have a star rating; the rest must show no stars
+  const rated = await n("select count(*) n from (select rating from testimonials where is_visible order by agreed_on desc, created_at desc limit 6) t where rating is not null");
   const upcoming = await n("select count(*) n from eye_camps where is_visible and day >= (now() at time zone 'Asia/Kolkata')::date");
   await c.end();
 
@@ -94,6 +96,6 @@ test("about: branches, gallery preview, reviews and the camps band follow the da
   } else await expect(page.locator("#gallery"), "hidden with no photos").toHaveCount(0);
   if (reviews) await expect(page.locator("#reviews .review-card")).toHaveCount(Math.min(6, reviews));
   else await expect(page.locator("#reviews"), "hidden with no reviews").toHaveCount(0);
-  await expect(page.locator(".stars"), "no invented star ratings").toHaveCount(0);
+  await expect(page.locator("#reviews .review-card .stars"), "stars only on rated reviews, none invented").toHaveCount(rated);
   await expect(page.locator(".camp-band .link-arrow")).toHaveText(upcoming ? /See eye camps/ : /See our past camps/);
 });
