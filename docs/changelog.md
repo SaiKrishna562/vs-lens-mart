@@ -14,6 +14,11 @@ New entries go at the top, newest first. Each entry starts with a heading `## YY
 - **Why:** developer request with a sample design: on phones the photo sat below the text and buttons. The pause button, theme toggle and WhatsApp icon stay, though the sample leaves them out.
 - **Files:** `src/styles/pages.css`, `src/components/home/hero-slides.tsx`, `tests/home.spec.ts`, `docs/requirements/Requirements_HomePage.md`, `docs/changelog.md`
 
+## 2026-12-02 · Documentation · CLAUDE.md review
+- **Changed:** `CLAUDE.md` corrected against the code: status (Phase 5 complete, try-on only on its branch), the `content` cache tag, `pages.css`, and the real public and private tables with their write and delete rules. Added: the `is_featured` guard, the steps for a new table, testimonial ratings, and known problems on the developer's computer (OneDrive, `next start`, Playwright's Chromium).
+- **Why:** it stopped at 2026-11-09 and listed tables that don't exist.
+- **Files:** `CLAUDE.md`, `docs/changelog.md`
+
 ## 2026-12-01 · Staff area · Customer reviews section in Advanced settings
 - **Changed:** Advanced settings (`/admin/advanced`) has a "Customer reviews and ratings" section (`#reviews`) under the brand list, with the same add / edit form (including the star rating) and list as the Testimonials page, which stays in the menu. The form and list became `<ReviewsManager>` in `testimonials-admin.tsx`, used by both pages; the form's Cancel and Delete return to the page it is on. Staff see the section; the brand list stays admin-only.
 - **Why:** developer request: add reviews and ratings from Advanced settings.
